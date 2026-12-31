@@ -741,18 +741,18 @@ function tree(isDev=false){
   let gKey,startX,startYOffset,col,isPartnered
   if(isPaired){
    gKey='pair:'+pairKey(p0.id,p1.id)
-   const p0Multi=normalizePartners(p0).length>1
-   const p1Multi=normalizePartners(p1).length>1
-   if(p0Multi||p1Multi){
+   const isDirectPair=(l.get(p0.id)===l.get(p1.id))&&(Math.abs(xPos.get(p1.id)-xPos.get(p0.id))<260)
+   if(!isDirectPair){
     const anchor=normalizePartners(p0).length>=normalizePartners(p1).length?p0:p1
     const target=anchor.id===p0.id?p1:p0
     const dir=xPos.get(target.id)>=xPos.get(anchor.id)?-1:1
-    // Proposed Solution.png: drop straight down in the empty vertical gap just before the target partner card!
+    // Non-adjacent partner bracket: drop straight down from its overhead bar in the empty vertical gap beside the target card
     startX=xPos.get(target.id)+dir*114
     startYOffset=-1000 // flag to anchor directly from overhead stepped bracket topY
    }else{
+    // Adjacent partner pair: drop straight down from the midpoint of the horizontal double-headed arrow
     startX=(xPos.get(p0.id)+xPos.get(p1.id))/2
-    startYOffset=69+13
+    startYOffset=69
    }
    col=cMap.get(pairKey(p0.id,p1.id))||'#d95f43'
    isPartnered=true
@@ -825,6 +825,7 @@ function tree(isDev=false){
  const drawnPairs=new Set()
  const rowTopLanes=rows.map(()=>0)
  // Count how many stepped brackets sit above each row so we can reserve headroom
+ const directPartners=[]
  const partnerBrackets=[]
  const partnersPerAnchor=new Map()
  for(const p of a){
@@ -840,21 +841,15 @@ function tree(isDev=false){
    const sameRow=Math.abs(pPos.y-tPos.y)<10
    const dist=Math.abs(tPos.x-pPos.x)
    const pOrd=pr.order||getPartnerOrder(byId.get(pr.id)||{},p.id)||''
-   // Use direct horizontal connector only when single adjacent couple on same row and anchor has 1 partner
+   // Adjacent partners on the same row use a clean horizontal double-headed arrow (<-->) with zero center badge overlap;
+   // non-adjacent partners use stepped overhead brackets
    const pCount=normalizePartners(p).length
    const tCount=normalizePartners(byId.get(pr.id)||{}).length
-   const useDirect=sameRow&&dist<260&&pCount===1&&tCount===1
+   const useDirect=sameRow&&dist<260
    const col=cMap.get(key)||'#d95f43'
    if(useDirect){
-    const leftPos=pPos.x<tPos.x?pPos:tPos
-    const rightPos=pPos.x<tPos.x?tPos:pPos
-    const midX=(leftPos.x+rightPos.x)/2,midY=leftPos.y+69
-    paths+=`<path data-rel="${p.id},${pr.id}" d="M${leftPos.x} ${midY}H${rightPos.x}" stroke="${col}" stroke-width="2.8" fill="none"/>`
-    paths+=`<circle data-rel="${p.id},${pr.id}" cx="${midX}" cy="${midY}" r="13" fill="#fff" stroke="${col}" stroke-width="2"/>`
-    paths+=`<text data-rel="${p.id},${pr.id}" x="${midX}" y="${midY+5}" text-anchor="middle" fill="${col}" font-size="13" stroke="none">♥</text>`
-    if(pOrd){
-     paths+=`<text data-rel="${p.id},${pr.id}" x="${midX}" y="${midY-17}" text-anchor="middle" fill="${col}" font-size="11" font-weight="700" stroke="none">${esc(ordinal(pOrd))}</text>`
-    }
+    // Defer drawing until AFTER extraTopY shifts pos/rowY so the arrow stays centered on the cards and attached to its child drop
+    directPartners.push({pId:p.id,tId:pr.id,col})
    }else{
     // Anchor from the member with more partners (or left card) so brackets fan cleanly outward
     const anchor=(pCount>=tCount)?p:byId.get(pr.id)
@@ -902,6 +897,20 @@ function tree(isDev=false){
    const clickTip=hasPartner?'Click card to show children · Click photo to '+(isDev?'edit':'view'):'Open profile'
    cards+=`<div class="node ${p.dead?"memorial":""}" data-id="${p.id}" title="${clickTip}" style="top:${y}px;left:${x-85}px">${ob}${gb}<button title="Open profile" onclick="event.stopPropagation();${isDev?'edit':'profile'}('${p.id}')">${avatar(p)}</button><div class=parts>${parts(p)}</div><small>${p.birth?'b. '+p.birth.slice(0,4):'View profile'}${p.dead?' <span class=memory>† '+(p.death?p.death.slice(0,4):'Deceased')+'</span>':''}</small></div>`
   }))
+ }
+ // Draw adjacent partner horizontal double-headed arrows using FINAL shifted coordinates
+ for(const dp of directPartners){
+  const pPos=pos.get(dp.pId),tPos=pos.get(dp.tId)
+  if(!pPos||!tPos)continue
+  const leftPos=pPos.x<tPos.x?pPos:tPos
+  const rightPos=pPos.x<tPos.x?tPos:pPos
+  const x1=leftPos.x+85+1,x2=rightPos.x-85-1
+  const midY=leftPos.y+69
+  const relAttr=`${dp.pId},${dp.tId}`
+  halos+=`<path data-rel="${relAttr}" d="M${x1} ${midY}H${x2}" stroke="#ffffff" stroke-width="6" fill="none"/>`
+  paths+=`<path data-rel="${relAttr}" d="M${x1+7} ${midY}H${x2-7}" stroke="${dp.col}" stroke-width="2.8" fill="none"/>`
+  arrows+=`<polygon data-rel="${relAttr}" points="${x1+9},${midY-5} ${x1},${midY} ${x1+9},${midY+5}" fill="${dp.col}"/>`
+  arrows+=`<polygon data-rel="${relAttr}" points="${x2-9},${midY-5} ${x2},${midY} ${x2-9},${midY+5}" fill="${dp.col}"/>`
  }
  for(const b of partnerBrackets){
   const aPos=pos.get(b.anchor.id),tPos=pos.get(b.target.id)
