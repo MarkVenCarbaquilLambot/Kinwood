@@ -1,0 +1,1546 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Kinwood | Family tree</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#233f36;background:#f7f8f4;font:15px Arial,sans-serif;min-height:100vh;overflow-x:hidden}
+header,nav,.row,button,.bar,.person,.av{display:flex;align-items:center}
+header,.row,.bar{justify-content:space-between}
+header{padding:0 5%;height:78px;background:white;border-bottom:1px solid #dde4dd;position:sticky;top:0;z-index:20}
+b.logo{font:bold 29px Georgia;letter-spacing:-1px;display:flex;align-items:center;gap:10px}
+button,input,textarea,select{font:inherit;color:inherit;border:1px solid #dae2db;background:white;border-radius:10px;padding:11px 15px}
+button{cursor:pointer;gap:8px;justify-content:center;font-size:14px;font-weight:600;transition:background .18s,border-color .18s,box-shadow .18s,transform .15s}
+button:hover{background:#eaf2eb}
+svg{flex:none}
+nav{gap:10px}
+nav button,.plain{border:none;background:transparent}
+nav button{color:#61716a}
+nav .active{background:#e7f2ea;color:#19664c}
+.green{background:#216449;color:white;border-color:transparent}
+.green:hover{background:#174934}
+main{width:90%;max-width:1480px;margin:32px auto;position:relative;z-index:2}
+h1,h2{font:normal 38px Georgia;margin:0 0 7px;letter-spacing:-1px}
+h2{font-size:24px;letter-spacing:-.5px}
+small,p{color:#65756e;line-height:1.55;font-size:14px;margin:0}
+.row{gap:10px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;margin-top:24px}
+.panel,aside{border:1px solid #dae2db;border-radius:18px;overflow:hidden;background:white}
+.bar{height:64px;padding:12px 18px;border-bottom:1px solid #e4e9e4}
+.bar button{padding:8px}
+.bar input{width:min(220px,44%);font-size:14px;padding:9px 12px}
+.board{height:clamp(560px,66vh,850px);overflow:auto;position:relative}
+#stage{position:relative;margin:auto}
+#graph{position:absolute;transform-origin:0 0}
+.node{position:absolute;flex-direction:column;width:170px;height:138px;box-shadow:0 3px 9px #1d423510;border-radius:15px;gap:4px;padding:8px;transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s ease,border-color .22s ease;will-change:transform}
+.node:hover{transform:translateY(-5px) scale(1.055);box-shadow:0 14px 28px rgba(15,40,32,.18);border-color:var(--accent);z-index:12}
+.node strong{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px}
+.av{height:48px;width:48px;border-radius:50%;overflow:hidden;background:#e0eee6;justify-content:center;flex:none;font:bold 19px Georgia}
+.av>*{height:100%;width:100%;object-fit:cover}
+.node .av{height:68px;width:68px;margin-bottom:4px}
+.node small{font-weight:400;font-size:13px}
+.hero{padding:24px 20px;background:#f9eddd;position:relative;overflow:hidden;min-height:118px}
+.cake-wrap{position:absolute;right:6px;bottom:-4px;width:104px;height:104px;pointer-events:none}
+.cake-wrap svg{position:absolute;inset:0;width:100%;height:100%}
+.cake-wrap canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero p{color:#855634}
+.person{width:100%;text-align:left;justify-content:start;border:none;border-bottom:1px solid #edf0eb;border-radius:0;padding:18px;gap:12px;transition:background .18s ease,transform .18s cubic-bezier(.22,1,.36,1)}
+.person:hover{transform:translateX(3px)}
+.person span{flex:1;overflow-wrap:anywhere}
+.person small{display:block;font-weight:400;font-size:13px;margin-top:3px}
+em{font:600 12px Arial;color:#226349;background:#e6f3e8;border-radius:20px;padding:6px 9px}
+.all{margin:10px auto;color:#226349}
+aside{align-self:start}
+.tip{padding:17px;text-align:center}
+dialog{color:inherit;border:none;border-radius:18px;width:min(470px,94vw);padding:24px;max-height:90vh;overflow:auto}
+dialog::backdrop{background:#112e2866}
+label{display:block;margin:14px 0;font-size:14px}
+label>*:not([type=checkbox]){display:block;width:100%;margin-top:6px}
+.danger{color:#ab4239}
+dialog button{margin:6px 0}
+dialog .av{width:85px;height:85px}
+.wide{width:100%}
+.list{margin-top:20px}
+.list .person{padding:20px}
+.list input{margin:15px;width:calc(100% - 30px)}
+#sample{font-size:13px;color:#297054}
+#result{position:absolute;z-index:15;background:white;width:min(320px,85vw);max-height:330px;overflow:auto;box-shadow:0 6px 20px rgba(18,51,38,.2)}
+.notice-box{padding:12px 14px;border-radius:12px;background:var(--wash);color:var(--ink);font-size:14px;line-height:1.5;margin:10px 0}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin:8px 0;cursor:pointer}
+.toggle-row span small{display:block;margin-top:2px;font-size:12.5px}
+.toggle-row input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:pointer;margin:0;flex:none}
+.map-link{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:8px;background:var(--wash);color:var(--accent);text-decoration:none;font-weight:600;font-size:13px;margin-top:3px;border:1px solid var(--line);transition:background .15s,transform .15s}
+.map-link:hover{background:var(--accent);color:var(--card);transform:translateY(-1px)}
+#offline{background:#ab4239;color:#fff;padding:10px 16px;text-align:center;font-weight:600;position:relative;z-index:25}
+
+.board{background:#ffffff !important;overflow:hidden !important;cursor:grab;user-select:none;touch-action:none}
+.board.panning{cursor:grabbing}
+:root.glass .board,:root.dark .board{background:#ffffff !important}
+.node .gender-badge{position:absolute;top:7px;right:7px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.node .gender-badge.male{background:#e3f1fc;color:#1b6ec2}
+.node .gender-badge.female{background:#fde6ef;color:#c2396a}
+.node .gender-badge.other{background:#eef1f4;color:#4f5f6d}
+.node .order-badge{position:absolute;top:7px;left:7px;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:700;background:#edf2ee;color:#355947;pointer-events:none}
+.picker-wrap{position:relative;margin-top:6px}
+.picker-row{display:flex;align-items:center;gap:6px}
+.picker-row input[type=text]{flex:1;margin:0;width:100%}
+.picker-clear{padding:8px 10px !important;margin:0 !important;flex:none;border-radius:8px;font-size:13px;line-height:1}
+.picker-list{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:var(--card-solid,#fff);border:1px solid var(--line);border-radius:10px;max-height:185px;overflow-y:auto;z-index:40;box-shadow:0 10px 26px rgba(15,35,28,.16)}
+.picker-item{display:block;width:100%;text-align:left;padding:9px 12px !important;margin:0 !important;border:none;border-bottom:1px solid var(--line);border-radius:0;background:transparent;font-size:14px;font-weight:500;cursor:pointer;color:var(--ink)}
+.picker-item:last-child{border-bottom:none}
+.picker-item:hover,.picker-item:focus{background:var(--wash);color:var(--accent);outline:none}
+.picker-empty{padding:9px 12px;font-size:13px;color:var(--soft)}
+@keyframes flowDash{to{stroke-dashoffset:-24}}
+.link-animated{stroke-dasharray:6 6;animation:flowDash 1.2s linear infinite}
+.node{background:#ffffff !important;color:#1b3b2f !important;border-color:#d3e0d8 !important}
+.node small{color:#567064 !important}
+.node .parts button{color:#1e6b4a !important}
+.node.memorial{border:2px solid #7d8f86 !important}
+:root[data-theme=Ocean] .node .parts button{color:#13609c !important}
+:root[data-theme=Plum] .node .parts button{color:#83447b !important}
+
+
+.partner-list-editor{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.partner-entry{display:grid;grid-template-columns:minmax(0,1fr) 82px auto;gap:6px;align-items:start;padding:8px;border:1px solid var(--line);border-radius:10px;background:rgba(128,150,140,.06)}
+.partner-entry .picker-wrap{margin-top:0}
+.partner-entry .p-ord{width:100%;margin:0;padding:10px 8px;font-size:13px;text-align:center}
+.add-partner-btn{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:8px 12px;font-size:13px;border-style:dashed;border-color:var(--accent);color:var(--accent);background:transparent;border-radius:10px}
+.add-partner-btn:hover{background:var(--wash)}
+.node{cursor:pointer}
+.node.dimmed{opacity:.2;filter:grayscale(.45);transition:opacity .22s ease,filter .22s ease}
+.node.focused{border:2.5px solid var(--accent) !important;box-shadow:0 8px 24px rgba(24,80,58,.22) !important;z-index:11}
+.focus-bar[hidden]{display:none !important}
+.focus-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;background:var(--wash);color:var(--ink);border-bottom:1px solid var(--line);flex-wrap:wrap;font-size:13.5px}
+.focus-bar .focus-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.focus-chip{padding:4px 10px;border-radius:999px;background:var(--card-solid,#fff);border:1px solid var(--line);color:var(--accent);font-size:12.5px;font-weight:600;cursor:pointer}
+.focus-chip:hover{background:var(--accent);color:#fff}
+.sound-row{display:flex;gap:8px;align-items:center;margin-top:6px}
+.sound-row select{flex:1;margin:0}
+.sound-row button{padding:10px 12px;margin:0;flex:none}
+.custom-sound-box{margin-top:8px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;font-size:13px}
+.custom-sound-box input[type=file]{width:100%;margin-top:6px;padding:6px;font-size:12.5px}
+
+
+.panel.is-fullscreen{position:fixed !important;inset:0 !important;width:100vw !important;height:100vh !important;z-index:9999 !important;border-radius:0 !important;margin:0 !important;border:none !important;display:flex;flex-direction:column}
+.panel.is-fullscreen .board{flex:1;height:auto !important;min-height:0}
+.bar .tools-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.bar button{min-height:36px;min-width:36px;padding:7px 9px}
+@media(max-width:720px){
+ body{font-size:14px}
+ header{padding:10px 3%;height:auto;gap:8px}
+ b.logo{font-size:21px}
+ nav{width:100%;order:3;justify-content:space-around;gap:4px;overflow-x:auto;padding-bottom:2px}
+ nav button{padding:8px 10px;font-size:12.5px;flex:1;white-space:nowrap}
+ main{width:96%;margin:14px auto}
+ h1{font-size:24px}
+ .bar{height:auto;padding:8px 10px;gap:8px;flex-wrap:wrap}
+ .bar input{width:100%;max-width:none;order:1}
+ .bar .row{width:100%;justify-content:space-between;order:2;gap:4px}
+ .board{height:62vh;min-height:340px}
+ .node{width:152px;height:128px;padding:6px}
+ .node .av{width:44px;height:44px}
+ .node strong,.node button{font-size:13.5px}
+ dialog{width:96vw;padding:18px;border-radius:14px}
+ .partner-entry{grid-template-columns:minmax(0,1fr) 70px auto}
+}
+@media print{
+ @page{size:landscape;margin:10mm}
+ body *{visibility:hidden}
+ #printSheet,#printSheet *{visibility:visible}
+ #printSheet{display:block !important;position:fixed;inset:0;background:#ffffff !important;color:#1b3b2f !important;padding:10px;z-index:99999}
+ #printSheet .p-head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #d4dfd8;padding-bottom:6px;margin-bottom:10px}
+ #printSheet .p-head h2{margin:0;font:bold 20px Georgia;color:#1b3b2f}
+ #printSheet .p-head small{font:12px Arial;color:#4f685c}
+ #printSheet .p-canvas{width:100%;height:auto;overflow:visible}
+ #printSheet #printGraph{position:relative;transform-origin:0 0}
+ #printSheet .node{box-shadow:none !important;border:1px solid #c5d6cc !important;break-inside:avoid}
+ #printSheet .link-animated{animation:none !important;stroke-dasharray:none !important}
+}
+#printSheet{display:none}
+
+#theme-bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;display:block}
+@media(max-width:950px){.layout{grid-template-columns:100%}header{height:auto;flex-wrap:wrap;padding:12px 4%}nav{order:3;width:100%;justify-content:center;margin-top:10px}main{width:94%;margin-top:20px}.board{height:500px}}
+@media(max-width:600px){nav{gap:0}button,nav button{padding:10px;font-size:13px}nav button svg{display:none}h1{font-size:28px}.bar{padding:8px}.row{gap:4px}.board{height:390px}.layout{margin-top:14px}.bar input{width:42%}#sample{padding:6px 0}.hero{padding:18px}.person{padding:14px}}
+
+/* Themes */
+:root{
+  --bg:#e6f3ea;
+  --bg-grad:linear-gradient(180deg,#d8efe0 0%,#eaf6ee 48%,#d2e8d9 100%);
+  --card:rgba(255,255,255,.86);
+  --card-solid:#fff;
+  --ink:#1b3b2f;
+  --soft:#4b6b5c;
+  --line:#c4dccd;
+  --dot:#b7d4c2;
+  --accent:#1e6b4a;
+  --wash:#dff2e6;
+  --path:#6fa889;
+  --hero-bg:linear-gradient(135deg,#fff3dc 0%,#f8e3be 100%);
+  --hero-ink:#7a4e26;
+  --orb1:rgba(32,102,74,.20);
+  --orb2:rgba(128,214,174,.26);
+  --orb3:rgba(244,211,168,.24);
+  --glass-bg:rgba(255,255,255,.58);
+  --glass-border:rgba(255,255,255,.72);
+  --glass-shadow:0 12px 34px rgba(18,52,39,.11),inset 0 1px 0 rgba(255,255,255,.85);
+}
+:root[data-theme=Ocean]{
+  --bg:#cdebfa;
+  --bg-grad:linear-gradient(180deg,#d9f4ff 0%,#a9dff7 55%,#77c3ea 100%);
+  --card:rgba(255,255,255,.84);
+  --card-solid:#f7fcff;
+  --ink:#12344d;
+  --soft:#396380;
+  --line:#aed4eb;
+  --dot:#9dcde8;
+  --accent:#13609c;
+  --wash:#d8eefc;
+  --path:#4e95c4;
+  --hero-bg:linear-gradient(135deg,#fff1e6 0%,#ffe0cc 100%);
+  --hero-ink:#8a4933;
+  --orb1:rgba(34,100,160,.22);
+  --orb2:rgba(120,196,255,.28);
+  --orb3:rgba(182,226,245,.26);
+}
+:root[data-theme=Plum]{
+  --bg:#f5e8f4;
+  --bg-grad:linear-gradient(180deg,#fcf2fa 0%,#f2dff0 55%,#e8cae6 100%);
+  --card:rgba(255,255,255,.86);
+  --card-solid:#fff;
+  --ink:#42213e;
+  --soft:#6e486a;
+  --line:#e3cde0;
+  --dot:#dbbdd8;
+  --accent:#83447b;
+  --wash:#f6e6f3;
+  --path:#b07aaa;
+  --hero-bg:linear-gradient(135deg,#fff0e4 0%,#f9dce6 100%);
+  --hero-ink:#7d3a55;
+  --orb1:rgba(131,68,123,.22);
+  --orb2:rgba(232,158,220,.28);
+  --orb3:rgba(245,204,218,.26);
+}
+:root.dark{
+  color-scheme:dark;
+  --bg:#0e1f19;
+  --bg-grad:linear-gradient(180deg,#0c1c16 0%,#122a22 55%,#0a1813 100%);
+  --card:rgba(22,38,32,.84);
+  --card-solid:#182b24;
+  --ink:#ebf5f0;
+  --soft:#a7c4b6;
+  --line:#2f4e42;
+  --dot:#2b493d;
+  --accent:#7ee6b4;
+  --wash:#204536;
+  --path:#4f8c70;
+  --hero-bg:linear-gradient(135deg,#2e3b30 0%,#3c3226 100%);
+  --hero-ink:#f2cc96;
+  --orb1:rgba(56,160,118,.26);
+  --orb2:rgba(34,92,118,.32);
+  --orb3:rgba(126,96,148,.22);
+  --glass-bg:rgba(18,34,28,.58);
+  --glass-border:rgba(255,255,255,.17);
+  --glass-shadow:0 14px 38px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.18);
+}
+:root.dark[data-theme=Ocean]{
+  --bg:#091f30;
+  --bg-grad:linear-gradient(180deg,#0b2a42 0%,#092136 55%,#061826 100%);
+  --card:rgba(15,38,56,.84);
+  --card-solid:#112b40;
+  --ink:#e9f4fc;
+  --soft:#9ec2db;
+  --line:#264c69;
+  --dot:#214561;
+  --accent:#82c9ff;
+  --wash:#193e5c;
+  --path:#4988b8;
+  --hero-bg:linear-gradient(135deg,#1d354a 0%,#3b2f35 100%);
+  --hero-ink:#f5c5a3;
+  --orb1:rgba(48,126,214,.28);
+  --orb2:rgba(34,168,196,.24);
+  --orb3:rgba(74,90,170,.24);
+}
+:root.dark[data-theme=Plum]{
+  --bg:#1d121d;
+  --bg-grad:linear-gradient(180deg,#241524 0%,#1a101b 55%,#140b15 100%);
+  --card:rgba(38,24,38,.84);
+  --card-solid:#2a1b2a;
+  --ink:#f7ecf6;
+  --soft:#cba9c8;
+  --line:#4f324d;
+  --dot:#452c43;
+  --accent:#f4aaeb;
+  --wash:#4d3051;
+  --path:#9b6796;
+  --hero-bg:linear-gradient(135deg,#3e283b 0%,#442b31 100%);
+  --hero-ink:#f5c2d1;
+  --orb1:rgba(186,86,174,.28);
+  --orb2:rgba(104,64,158,.28);
+  --orb3:rgba(188,100,126,.22);
+}
+
+body{background:var(--bg-grad);background-attachment:fixed;color:var(--ink)}
+header,.panel,aside,button,input,select,textarea,#result{background:var(--card);color:var(--ink)}
+dialog{background:var(--card-solid);color:var(--ink)}
+header,.panel,aside{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+header,.panel,aside,.bar,button,input,select,textarea,.person{border-color:var(--line)}
+.board{background:radial-gradient(var(--dot) 1px,transparent 1px) 0 0/20px 20px,transparent}
+small,p,nav button{color:var(--soft)}
+nav .active,button:hover,em,.av{color:var(--accent);background:var(--wash)}
+.hero{background:var(--hero-bg);color:var(--hero-ink)}
+.hero h2{color:var(--hero-ink)}
+.hero p{color:var(--hero-ink);opacity:.85}
+a,.plain,.all,#sample{color:var(--accent)}
+.green,.green:hover{background:var(--accent);color:var(--card-solid)}
+.dark .danger{color:#ffb0ae}
+.logo svg{fill:var(--accent)}.logo path[stroke]{stroke:var(--accent)}
+.node.memorial{border:2px solid var(--soft)}.memorial .av{filter:grayscale(1)}
+.memory{background:#41454c;color:white;padding:2px 9px;border-radius:15px;font-size:12px}
+dialog{overflow-wrap:anywhere;border:1px solid var(--line);box-shadow:0 18px 48px rgba(0,0,0,.22)}
+dialog p{margin:10px 0;white-space:pre-wrap}
+dialog .av{margin:10px auto}dialog h3{text-align:center;margin:8px 0}
+#stage{overflow:hidden}#graph{height:100%}
+@media(max-width:700px){header{gap:5px}b.logo{font-size:23px}header button{padding:8px}.tools{display:flex;flex-wrap:wrap;gap:4px}main>.row{flex-wrap:wrap}}
+#party:not([hidden]){display:flex;gap:15px;align-items:center;justify-content:center;background:var(--wash);color:var(--accent);padding:16px;animation:appear .4s;position:relative;z-index:10}
+@keyframes appear{from{transform:translateY(-12px);opacity:0}}
+.node{display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--card-solid);border:1px solid var(--line)}
+.node button{padding:0;border:none;background:none;color:var(--accent);display:inline;font-size:15px;max-width:100%;overflow-wrap:anywhere}
+.node button:hover{text-decoration:underline;background:none}
+.node .av{width:51px;height:51px;margin:0}
+.parts{text-align:center;overflow:auto;max-height:43px;flex-shrink:0}
+.node small{font-size:12px}
+.node button:first-child{flex-shrink:0}
+.person{background:transparent}
+.person:hover{background:var(--wash)}
+.bar{background:transparent}
+.dark .node:hover{box-shadow:0 16px 32px rgba(0,0,0,.45)}
+
+/* Liquid Glass Design Mode */
+:root.glass header,
+:root.glass .panel,
+:root.glass aside,
+:root.glass dialog,
+:root.glass #result,
+:root.glass .node{
+  background:var(--glass-bg);
+  backdrop-filter:blur(20px) saturate(165%);
+  -webkit-backdrop-filter:blur(20px) saturate(165%);
+  border:1px solid var(--glass-border);
+  box-shadow:var(--glass-shadow);
+}
+:root.glass header{border-top:none;border-left:none;border-right:none}
+:root.glass .board{background:radial-gradient(var(--dot) 1px,transparent 1px) 0 0/20px 20px,transparent}
+:root.glass .bar,:root.glass .person{background:transparent;border-color:rgba(128,150,140,.22)}
+:root.glass .hero{background:linear-gradient(135deg,var(--wash),rgba(255,255,255,.22));border-bottom:1px solid var(--glass-border)}
+:root.glass button:not(.green):not(.plain):not(.person):not(.active),
+:root.glass input:not([type=checkbox]),
+:root.glass select{background:rgba(255,255,255,.36);border-color:var(--glass-border);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+:root.dark.glass button:not(.green):not(.plain):not(.person):not(.active),
+:root.dark.glass input:not([type=checkbox]),
+:root.dark.glass select{background:rgba(255,255,255,.08)}
+:root.glass .toggle-row,:root.glass .notice-box{background:rgba(255,255,255,.28);border-color:var(--glass-border)}
+:root.dark.glass .toggle-row,:root.dark.glass .notice-box{background:rgba(255,255,255,.06)}
+:root.glass nav .active{background:var(--glass-bg);border:1px solid var(--glass-border);box-shadow:0 4px 14px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.65)}
+:root.glass dialog::backdrop{background:rgba(15,32,26,.36);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+:root.glass .node .parts button{background:none;border:none;backdrop-filter:none;box-shadow:none}
+</style>
+<canvas id=theme-bg aria-hidden=true></canvas>
+<header><b class=logo><svg width="39" height="43" viewBox="0 0 40 44" fill="#23674d"><path d="M20 19Q9 9 20 0Q31 9 20 19M16 25Q0 25 1 10Q16 10 16 25M24 25Q40 25 39 10Q24 10 24 25M18 35Q5 39 2 28Q14 25 18 35M22 35Q35 39 38 28Q26 25 22 35"/><path d="M20 22V43M10 19L20 32 30 19" fill="none" stroke="#23674d" stroke-width="3"/></svg>Kinwood</b><nav></nav><button onclick="appearance()">⚙ Settings</button></header>
+<div id=offline hidden>Connection lost. Check the Kinwood server.</div><div id=party hidden role=alert></div><main></main><dialog></dialog><div id=printSheet aria-hidden=true></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),modal=$('dialog'),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),date=d=>d.toLocaleDateString('sv-SE'),today=()=>date(new Date()),names=['Family tree','Members','Birthdays'],icon=i=>'<svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+['M9 3h6v6H9zM12 9v4M5 17v-4h14v4M2 17h6v5H2zM16 17h6v5h-6z','M3 21v-2a6 5 0 0112 0v2M9 11a4 4 0 100-8 4 4 0 000 8M16 4q7 3 0 7M17 14q5 1 4 7','M3 21V10h18v11zM3 15q3 4 6 0 3 4 6 0 3 4 6 0M7 10V6m5 4V4m5 6V6','M12 5v14M5 12h14','M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6'][i]+'"/></svg>'
+let db,data,page=0,z=1,photo
+
+function parseCoords(v){
+ if(!v||typeof v!=='string')return null
+ const m=v.trim().match(/^(-?\d{1,2}(?:\.\d+)?)\s*[, ]\s*(-?\d{1,3}(?:\.\d+)?)$/)
+ if(!m)return null
+ const lat=parseFloat(m[1]),lng=parseFloat(m[2])
+ if(Number.isNaN(lat)||Number.isNaN(lng)||lat<-90||lat>90||lng<-180||lng>180)return null
+ return {lat,lng,url:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(lat+','+lng)}
+}
+function formatLocationHtml(v){
+ const s=String(v||'').trim()
+ if(!s)return ''
+ const c=parseCoords(s)
+ if(c)return `<a class="map-link" target="_blank" rel="noopener noreferrer" href="${esc(c.url)}">📍 ${esc(s)} · Open in Google Maps ↗</a>`
+ return esc(s)
+}
+
+function avatar(p){let i=p.art,f=[1,3,6].includes(i),h=['#ddd9cf','#e4ded2','#392b25','#532f24','#272725','#382920','#45291d','#6e4330'][i],s=['#bc805c','#edb991','#c38860','#edb48c','#d29974','#dd9b71','#eda87a','#edb388'][i],c=['#536f66','#a55948','#426781','#ba6449','#427464','#ba8236','#aa5262','#517d99'][i]
+return '<div class=av>'+(p.photo?'<img alt="" src="'+esc(p.photo)+'">':!h?esc((p.name||'?').trim().split(/ +/).slice(0,2).map(x=>x[0]).join('')):`<svg viewBox="0 0 80 80"><rect width="80" height="80" fill="${['#d7e4d8','#f6d9ba','#d9e6ed','#f5d5c5','#d7e9dd','#fae2b9','#f6d6dd','#d6e7ef'][i]}"/><path fill="${h}" d="M17 ${f?65:39}V30C17 0 62 -2 63 30V${f?65:39}Z"/><path fill="${c}" d="M7 85Q10 61 40 61T73 85"/><path stroke="${s}" stroke-width="14" d="M40 53v15"/><rect x="16" y="34" width="48" height="12" rx="6" fill="${s}"/><rect x="21" y="14" width="38" height="46" rx="19" fill="${s}"/><path fill="${h}" d="M19 34Q14 6 42 7T61 35L${f?'35 19':'52 20'}Q35 32 19 34"/><circle cx="32" cy="38" r="2"/><circle cx="48" cy="38" r="2"/><path d="M34 48q6 6 12 0" stroke="#803d32" stroke-width="2" fill="none"/>${[0,1,4].includes(i)?'<path stroke="#473931" stroke-width="1.6" fill="none" d="M39 38a7 7 0 11-14 0 7 7 0 1114 0h2a7 7 0 1014 0 7 7 0 10-14 0"/>':''}</svg>`)+'</div>'}
+function upcoming(){let now=new Date(),y=now.getFullYear();return data.people.filter(p=>p.birth&&!p.dead).map(p=>{let d=new Date(y,+p.birth.slice(5,7)-1,+p.birth.slice(8));if(date(d)<today())d=new Date(y+1,+p.birth.slice(5,7)-1,+p.birth.slice(8));return {p,d,days:Math.round((d-now.setHours(0,0,0,0))/86400000)}}).sort((a,b)=>a.days-b.days)}
+function person(p,sub,badge=''){return `<button class=person onclick="profile('${p.id}')">${avatar(p)}<span>${esc(p.name)}${p.nick?" · "+esc(p.nick):""}<small>${esc(sub)}</small></span>${badge}</button>`}
+function birthdays(n){return upcoming().slice(0,n).map(({p,d,days})=>person(p,d.toLocaleDateString('en',{month:'short',day:'numeric'})+' · Turns '+(d.getFullYear()-parseInt(p.birth)), '<em>'+(days===0?'Today!':days===1?'Tomorrow':days+' days')+'</em>')).join('')||'<p class=tip>No birthdays recorded.</p>'}
+function members(q){return data.people.filter(p=>(p.name+' '+(p.nick||'')+' '+(p.pob||'')).toLowerCase().includes(q.toLowerCase())).map(p=>person(p,[p.birth,p.dead&&p.death?'† '+p.death:p.dead?'† Deceased':'',p.place||p.pob].filter(Boolean).join(' · ')||'View profile')).join('')||'<p class=tip>No members found</p>'}
+function cakeMarkup(){
+ return `<div class="cake-wrap" aria-hidden="true">
+  <svg viewBox="0 0 100 100">
+   <path stroke="#416a55" stroke-width="5" stroke-dasharray="4 2" d="M28 57V31M52 48V22M76 56V31"/>
+   <rect x="10" y="50" width="84" height="56" rx="12" fill="#d97960"/>
+   <path fill="#fff6e9" d="M10 72V58Q10 48 24 48H80Q94 48 94 58V74Q83 88 79 68T65 72T49 69T32 74T18 69Z"/>
+   <path stroke="#ffc696" stroke-width="6" d="M10 90H94"/>
+  </svg>
+  <canvas id="cake-canvas"></canvas>
+ </div>`
+}
+function render(k=page){page=k;let a=data.people,b=upcoming().filter(x=>x.days<=30).length
+$('nav').innerHTML=names.map((n,i)=>`<button class="${i===k?'active':''}" onclick="active='';render(${i})">${icon(i)}${n}${i===2&&b?' <em>'+b+'</em>':''}</button>`).join('')
+$('main').innerHTML=`<div class=row><div><h1>${esc(k?names[k]:data.title)}</h1><p>${k===2?b+' birthdays in the next 30 days':a.length+' members'+(k?'':' · <span id=gens></span> generations')}</p></div></div>`+(k?`<div class="panel list">${k===2?birthdays(Infinity):'<input placeholder="Search members" oninput="$(\'#people\').innerHTML=members(this.value)"><div id=people>'+members('')+'</div>'}</div>`:`<div class=layout><section class=panel><div class=bar><input placeholder="Search members…" oninput="search(this.value)" onblur="setTimeout(()=>search(''),200)"><div class=row><button aria-label="Zoom out" onclick="zoom(z/1.2)">−</button><small id=percent></small><button aria-label="Zoom in" onclick="zoom(z*1.2)">＋</button><button title="Fit tree" onclick="fit()">${icon(4)}</button><button id=fsBtn title="Full screen" onclick="toggleFullscreen()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button><button title="Print family tree" onclick="openPrintModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></button></div></div><div id=result></div><div id=focusBar class=focus-bar hidden></div><div class=board><div id=graph></div></div></section><aside><div class=hero><h2>Upcoming<br>birthdays</h2><p>Next 30 days · ${b}</p>${cakeMarkup()}</div>${birthdays(5)}<button class="plain all" onclick="render(2)">View all birthdays →</button></aside></div>`)
+celebrate()
+if(!k){
+ let p=data.people.find(x=>x.id===active)
+ $('.layout').insertAdjacentHTML('beforebegin',p?`<button onclick="active='';render()">← Full tree · ${esc(p.name)} and siblings</button>`:'<p>First name · parents and siblings &nbsp; | &nbsp; Middle · maternal family &nbsp; | &nbsp; Last · paternal family &nbsp; | &nbsp; Photo · profile</p>')
+ tree()
+ initCandleFlames()
+}}
+function search(q){$('#result').innerHTML=q?members(q):''}
+
+function ordinal(n){
+ const num=parseInt(n,10)
+ if(!num||num<1)return ''
+ const mod100=num%100
+ if(mod100>=11&&mod100<=13)return num+'th'
+ return num+({1:'st',2:'nd',3:'rd'}[num%10]||'th')
+}
+function genderIcon(g){
+ const s=String(g||'').trim().toLowerCase()
+ if(!s)return ''
+ if(s==='male'||s==='m'||s==='man'||s==='boy'){
+  return `<span class="gender-badge male" title="Male" aria-label="Male"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="5"/><path d="M14 10l6-6M15 4h5v5"/></svg></span>`
+ }
+ if(s==='female'||s==='f'||s==='woman'||s==='girl'){
+  return `<span class="gender-badge female" title="Female" aria-label="Female"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5"/><path d="M12 14v7M9 18h6"/></svg></span>`
+ }
+ return `<span class="gender-badge other" title="${esc(g)}" aria-label="${esc(g)}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="5"/></svg></span>`
+}
+
+function normalizePartners(p){
+ if(Array.isArray(p.partners)){
+  return p.partners
+   .filter(x=>x&&typeof x==='object'&&x.id)
+   .map(x=>({id:String(x.id),order:String(x.order||'').trim()}))
+ }
+ if(p.partner)return [{id:String(p.partner),order:String(p.partnerOrder||'').trim()}]
+ return []
+}
+function getPartnerIds(p){return normalizePartners(p).map(x=>x.id)}
+function getPartnerOrder(p,partnerId){
+ const hit=normalizePartners(p).find(x=>x.id===partnerId)
+ return hit?hit.order:''
+}
+function syncAllPartners(people){
+ for(const p of people){
+  const list=normalizePartners(p).filter(x=>x.id!==p.id&&people.some(y=>y.id===x.id))
+  const seen=new Set(),dedup=[]
+  for(const item of list){if(!seen.has(item.id)){seen.add(item.id);dedup.push(item)}}
+  dedup.sort((a,b)=>(parseInt(a.order,10)||9999)-(parseInt(b.order,10)||9999))
+  p.partners=dedup
+  p.partner=dedup[0]?.id||''
+  p.partnerOrder=dedup[0]?.order||''
+ }
+}
+
+const COUPLE_COLORS=['#d95f43','#1d7dc4','#8c4ab5','#1e8e68','#d4881e','#c74b80','#3a6f9e','#6a8f2f']
+function coupleColorMap(list){
+ const map=new Map()
+ let idx=0
+ for(const p of list){
+  if(p.partner&&p.id<p.partner){
+   const key=p.id+'|'+p.partner
+   if(!map.has(key))map.set(key,COUPLE_COLORS[idx++%COUPLE_COLORS.length])
+  }
+ }
+ return map
+}
+function pairKey(a,b){return a<b?a+'|'+b:b+'|'+a}
+
+let focusedMemberId='',W=100,H=100,panX=0,panY=0
+function focusMember(id){
+ focusedMemberId=(focusedMemberId===id?'':id)
+ renderFocusBar()
+ applyFocusHighlight()
+}
+function clearFocus(){
+ focusedMemberId=''
+ renderFocusBar()
+ applyFocusHighlight()
+}
+function renderFocusBar(){
+ const bar=$('#focusBar')
+ if(!bar)return
+ if(!focusedMemberId){bar.hidden=true;bar.innerHTML='';return}
+ const p=data.people.find(x=>x.id===focusedMemberId)
+ if(!p){bar.hidden=true;bar.innerHTML='';return}
+ const kids=data.people.filter(x=>(x.parents||[]).includes(p.id)||x.father===p.id||x.mother===p.id)
+ const pNames=normalizePartners(p).map(x=>data.people.find(y=>y.id===x.id)?.name).filter(Boolean)
+ const clickFn=editor?'edit':'profile'
+ bar.hidden=false
+ bar.innerHTML=`<div class="focus-chips"><strong>${esc(p.name)}</strong>${pNames.length?`<small>with ${esc(pNames.join(', '))}</small>`:''}<span>· ${kids.length} child${kids.length===1?'':'ren'}:</span>${kids.length?kids.map(k=>`<button type="button" class="focus-chip" onclick="${clickFn}('${k.id}')">${esc(k.name)}</button>`).join(''):'<small>None recorded yet</small>'}</div><div class="row" style="gap:6px"><button type="button" onclick="${clickFn}('${p.id}')" style="padding:6px 10px;font-size:12.5px">${editor?'Edit profile':'View profile'}</button><button type="button" onclick="clearFocus()" style="padding:6px 10px;font-size:12.5px">Show all</button></div>`
+}
+function applyFocusHighlight(){
+ const nodes=document.querySelectorAll('#graph .node')
+ if(!focusedMemberId){
+  nodes.forEach(n=>{n.classList.remove('dimmed','focused')})
+  document.querySelectorAll('#graph svg [data-rel]').forEach(el=>el.style.opacity='1')
+  return
+ }
+ const p=data.people.find(x=>x.id===focusedMemberId)
+ if(!p)return
+ const partnerIds=getPartnerIds(p)
+ const kidIds=data.people.filter(x=>(x.parents||[]).includes(p.id)||x.father===p.id||x.mother===p.id).map(x=>x.id)
+ const keep=new Set([p.id,...partnerIds,...kidIds])
+ nodes.forEach(n=>{
+  const nid=n.dataset.id
+  n.classList.toggle('focused',nid===p.id)
+  n.classList.toggle('dimmed',!keep.has(nid))
+ })
+ document.querySelectorAll('#graph svg [data-rel]').forEach(el=>{
+  const rel=el.dataset.rel||''
+  const show=rel.split(',').some(r=>r===p.id||kidIds.includes(r))
+  el.style.opacity=show?'1':'0.12'
+ })
+}
+function bindBoardPan(){
+ const b=$('.board')
+ if(!b||b.dataset.panReady)return
+ b.dataset.panReady='1'
+ let dragging=false,sx=0,sy=0,ox=0,oy=0,moved=false,pinchDist=0,touches=new Map()
+ b.addEventListener('pointerdown',e=>{
+  if(e.button!==0)return
+  if(e.target.closest('button,a,input,select,textarea'))return
+  touches.set(e.pointerId,{x:e.clientX,y:e.clientY})
+  if(touches.size===2){dragging=false;const pts=[...touches.values()];pinchDist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);return}
+  dragging=true;moved=false;sx=e.clientX;sy=e.clientY;ox=panX;oy=panY
+  b.classList.add('panning')
+  try{b.setPointerCapture(e.pointerId)}catch{}
+ })
+ b.addEventListener('pointermove',e=>{
+  if(touches.has(e.pointerId))touches.set(e.pointerId,{x:e.clientX,y:e.clientY})
+  if(touches.size===2){
+   const pts=[...touches.values()],dist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)
+   if(pinchDist>0){
+    const prevZ=z;z=Math.min(2.2,Math.max(.18,z*(dist/pinchDist)))
+    const rect=b.getBoundingClientRect(),mx=(pts[0].x+pts[1].x)/2-rect.left,my=(pts[0].y+pts[1].y)/2-rect.top
+    panX=mx-(mx-panX)*(z/prevZ);panY=my-(my-panY)*(z/prevZ)
+    applyGraphTransform()
+   }
+   pinchDist=dist;return
+  }
+  if(!dragging)return
+  const dx=e.clientX-sx,dy=e.clientY-sy
+  if(Math.abs(dx)>4||Math.abs(dy)>4)moved=true
+  panX=ox+dx;panY=oy+dy
+  applyGraphTransform()
+ })
+ const end=e=>{
+  touches.delete(e.pointerId);if(touches.size<2)pinchDist=0
+  if(!dragging)return
+  dragging=false
+  b.classList.remove('panning')
+  try{b.releasePointerCapture(e.pointerId)}catch{}
+  if(!moved){
+   const card=e.target.closest('.node')
+   if(card&&card.dataset.id){
+    const m=data.people.find(x=>x.id===card.dataset.id)
+    if(m&&getPartnerIds(m).length)focusMember(m.id)
+   }
+  }
+ }
+ b.addEventListener('pointerup',end)
+ b.addEventListener('pointercancel',end)
+ b.addEventListener('wheel',e=>{
+  e.preventDefault()
+  const rect=b.getBoundingClientRect()
+  const mx=e.clientX-rect.left,my=e.clientY-rect.top
+  const prevZ=z
+  const factor=e.deltaY<0?1.12:1/1.12
+  z=Math.min(2.2,Math.max(.18,z*factor))
+  panX=mx-(mx-panX)*(z/prevZ)
+  panY=my-(my-panY)*(z/prevZ)
+  applyGraphTransform()
+ },{passive:false})
+}
+function applyGraphTransform(){
+ const g=$('#graph'),pc=$('#percent')
+ if(pc)pc.textContent=Math.round(z*100)+'%'
+ if(g)g.style.transform=`translate(${panX}px,${panY}px) scale(${z})`
+}
+function levels(a){
+ const byId=new Map(a.map(p=>[p.id,p]))
+ let l=new Map(a.map(p=>[p.id,0]))
+ for(let i=0;i<=a.length+2;i++){
+  let changed=false
+  for(let p of a){
+   const pLevels=getPartnerIds(p).filter(pid=>byId.has(pid)).map(pid=>l.get(pid)||0)
+   const parLevels=(p.parents||[]).filter(pid=>byId.has(pid)).map(pid=>(l.get(pid)||0)+1)
+   let n=Math.max(0,l.get(p.id),...pLevels,...parLevels)
+   if(n!==l.get(p.id)){changed=true;l.set(p.id,n)}
+  }
+  if(!changed)return l
+ }
+ throw Error('Check relationships. Partners cannot be ancestors of each other, and ancestry cannot form a loop.')
+}
+function tree(isDev=false){
+ let a=branch(),l=levels(a),rows=[],pos=new Map()
+ for(let p of a){let r=rows[l.get(p.id)]??=[];r.push(p)}
+ rows.forEach(r=>{
+  r.sort((p1,p2)=>(parseInt(p1.birthOrder,10)||9999)-(parseInt(p2.birthOrder,10)||9999))
+  const ordered=[],seen=new Set()
+  for(const p of r){
+   if(seen.has(p.id))continue
+   ordered.push(p);seen.add(p.id)
+   const plist=normalizePartners(p).sort((x,y)=>(parseInt(x.order,10)||9999)-(parseInt(y.order,10)||9999))
+   for(const pr of plist){
+    const pt=r.find(x=>x.id===pr.id)
+    if(pt&&!seen.has(pt.id)){ordered.push(pt);seen.add(pt.id)}
+   }
+  }
+  r.length=0;r.push(...ordered)
+ })
+ $('#gens').textContent=rows.length
+ W=Math.max(1,...rows.map(r=>r.length))*228+100
+
+ // Pre-assign horizontal positions first so we can allocate NON-OVERLAPPING lane Ys per generation gap
+ const xPos=new Map()
+ rows.forEach((r,i)=>r.forEach((p,j)=>{
+  xPos.set(p.id,W/2+(j-(r.length-1)/2)*228)
+ }))
+
+ // Assign colors for every unique partner pair
+ const cMap=new Map()
+ let cIdx=0
+ for(const p of a){
+  for(const pid of getPartnerIds(p)){
+   const key=pairKey(p.id,pid)
+   if(!cMap.has(key))cMap.set(key,COUPLE_COLORS[cIdx++%COUPLE_COLORS.length])
+  }
+ }
+
+ // Collect family bus groups per child row & greedily assign non-overlapping horizontal lanes
+ const rowGroups=rows.map(()=>[])
+ const byId=new Map(a.map(p=>[p.id,p]))
+ for(const child of a){
+  const rIdx=l.get(child.id)
+  if(!rIdx||!child.parents||!child.parents.length)continue
+  const validParents=child.parents.filter(pid=>byId.has(pid)&&l.get(pid)<rIdx)
+  if(!validParents.length)continue
+  const p0=byId.get(validParents[0])
+  const p1=validParents[1]?byId.get(validParents[1]):null
+  const isPaired=p1&&getPartnerIds(p0).includes(p1.id)
+  let gKey,startX,startYOffset,col,isPartnered
+  if(isPaired){
+   gKey='pair:'+pairKey(p0.id,p1.id)
+   startX=(xPos.get(p0.id)+xPos.get(p1.id))/2
+   startYOffset=69+13
+   col=cMap.get(pairKey(p0.id,p1.id))||'#d95f43'
+   isPartnered=true
+  }else{
+   gKey='single:'+p0.id
+   startX=xPos.get(p0.id)
+   startYOffset=138
+   const firstPartner=getPartnerIds(p0)[0]
+   col=firstPartner?(cMap.get(pairKey(p0.id,firstPartner))||'#d95f43'):'var(--path)'
+   isPartnered=Boolean(firstPartner)
+  }
+  let grp=rowGroups[rIdx].find(g=>g.key===gKey)
+  if(!grp){
+   grp={key:gKey,startX,startYOffset,parentRow:l.get(p0.id),parentIds:validParents,children:[],col,isPartnered,lane:0}
+   rowGroups[rIdx].push(grp)
+  }
+  grp.children.push({id:child.id,x:xPos.get(child.id)})
+ }
+
+ // Allocate non-overlapping lanes using greedy interval packing for each row gap
+ const rowLaneCount=rows.map(()=>0)
+ const LANE_GAP=20
+ rowGroups.forEach((groups,rIdx)=>{
+  groups.forEach(g=>{
+   const xs=[g.startX,...g.children.map(c=>c.x)]
+   g.minX=Math.min(...xs)-20
+   g.maxX=Math.max(...xs)+20
+  })
+  // Sort narrowest / leftmost first for clean packing
+  groups.sort((a1,b1)=>(a1.maxX-a1.minX)-(b1.maxX-b1.minX)||a1.minX-b1.minX)
+  const laneIntervals=[]
+  for(const g of groups){
+   let assigned=-1
+   for(let li=0;li<laneIntervals.length;li++){
+    const conflict=laneIntervals[li].some(iv=>!(g.maxX<iv.minX||g.minX>iv.maxX))
+    if(!conflict){assigned=li;break}
+   }
+   if(assigned<0){assigned=laneIntervals.length;laneIntervals.push([])}
+   laneIntervals[assigned].push({minX:g.minX,maxX:g.maxX})
+   g.lane=assigned
+  }
+  rowLaneCount[rIdx]=laneIntervals.length
+ })
+
+ // Compute dynamic Y positions so every horizontal lane has breathing room
+ const rowY=[]
+ let curY=44
+ for(let i=0;i<rows.length;i++){
+  if(i>0){
+   const extraGap=Math.max(0,rowLaneCount[i]-1)*LANE_GAP
+   curY+=138+68+extraGap
+  }
+  rowY[i]=curY
+ }
+ H=curY+138+54
+
+ // Build cards
+ let cards='',paths='',halos='',arrows='',pathIdx=0
+ rows.forEach((r,i)=>r.forEach(p=>{
+  const x=xPos.get(p.id),y=rowY[i]
+  pos.set(p.id,{x,y})
+  const ob=p.birthOrder?`<span class="order-badge" title="Birth order: ${esc(ordinal(p.birthOrder))}">${esc(ordinal(p.birthOrder))}</span>`:''
+  const gb=genderIcon(p.gender)
+  const hasPartner=getPartnerIds(p).length>0
+  const clickTip=hasPartner?'Click card to show children · Click photo to '+(isDev?'edit':'view'):'Open profile'
+  cards+=`<div class="node ${p.dead?"memorial":""}" data-id="${p.id}" title="${clickTip}" style="top:${y}px;left:${x-85}px">${ob}${gb}<button title="Open profile" onclick="event.stopPropagation();${isDev?'edit':'profile'}('${p.id}')">${avatar(p)}</button><div class=parts>${parts(p)}</div><small>${p.birth?'b. '+p.birth.slice(0,4):'View profile'}${p.dead?' <span class=memory>† '+(p.death?p.death.slice(0,4):'Deceased')+'</span>':''}</small></div>`
+ }))
+
+ // Draw partner links using stepped orthogonal overhead brackets (zero overlap)
+ const drawnPairs=new Set()
+ const rowTopLanes=rows.map(()=>0)
+ // Count how many stepped brackets sit above each row so we can reserve headroom
+ const partnerBrackets=[]
+ const partnersPerAnchor=new Map()
+ for(const p of a){
+  const pPos=pos.get(p.id)
+  if(!pPos)continue
+  const ordered=normalizePartners(p).sort((x,y)=>(parseInt(x.order,10)||9999)-(parseInt(y.order,10)||9999))
+  for(const pr of ordered){
+   const key=pairKey(p.id,pr.id)
+   if(drawnPairs.has(key))continue
+   const tPos=pos.get(pr.id)
+   if(!tPos)continue
+   drawnPairs.add(key)
+   const sameRow=Math.abs(pPos.y-tPos.y)<10
+   const dist=Math.abs(tPos.x-pPos.x)
+   const pOrd=pr.order||getPartnerOrder(byId.get(pr.id)||{},p.id)||''
+   // Use direct horizontal connector only when single adjacent couple on same row and anchor has 1 partner
+   const pCount=normalizePartners(p).length
+   const tCount=normalizePartners(byId.get(pr.id)||{}).length
+   const useDirect=sameRow&&dist<260&&pCount===1&&tCount===1
+   const col=cMap.get(key)||'#d95f43'
+   if(useDirect){
+    const leftPos=pPos.x<tPos.x?pPos:tPos
+    const rightPos=pPos.x<tPos.x?tPos:pPos
+    const midX=(leftPos.x+rightPos.x)/2,midY=leftPos.y+69
+    paths+=`<path data-rel="${p.id},${pr.id}" d="M${leftPos.x} ${midY}H${rightPos.x}" stroke="${col}" stroke-width="2.8" fill="none"/>`
+    paths+=`<circle data-rel="${p.id},${pr.id}" cx="${midX}" cy="${midY}" r="13" fill="#fff" stroke="${col}" stroke-width="2"/>`
+    paths+=`<text data-rel="${p.id},${pr.id}" x="${midX}" y="${midY+5}" text-anchor="middle" fill="${col}" font-size="13" stroke="none">♥</text>`
+    if(pOrd){
+     paths+=`<text data-rel="${p.id},${pr.id}" x="${midX}" y="${midY-17}" text-anchor="middle" fill="${col}" font-size="11" font-weight="700" stroke="none">${esc(ordinal(pOrd))}</text>`
+    }
+   }else{
+    // Anchor from the member with more partners (or left card) so brackets fan cleanly outward
+    const anchor=(pCount>=tCount)?p:byId.get(pr.id)
+    const target=(anchor.id===p.id)?byId.get(pr.id):p
+    const arr=partnersPerAnchor.get(anchor.id)||[]
+    arr.push({anchor,target,key,col,ord:pOrd,rowIdx:l.get(anchor.id)})
+    partnersPerAnchor.set(anchor.id,arr)
+   }
+  }
+ }
+ // Assign nested stepped levels (1st = lowest & rightmost stem, 2nd = higher & slightly left, 3rd = highest & furthest left)
+ partnersPerAnchor.forEach(list=>{
+  list.sort((a1,b1)=>{
+   const o1=parseInt(a1.ord,10)||9999,o2=parseInt(b1.ord,10)||9999
+   if(o1!==o2)return o1-o2
+   return Math.abs(pos.get(a1.target.id).x-pos.get(a1.anchor.id).x)-Math.abs(pos.get(b1.target.id).x-pos.get(b1.anchor.id).x)
+  })
+  list.forEach((b,idx)=>{
+   b.step=idx
+   b.totalSteps=list.length
+   partnerBrackets.push(b)
+   rowTopLanes[b.rowIdx]=Math.max(rowTopLanes[b.rowIdx],idx+1)
+  })
+ })
+ const maxTopPad=Math.max(0,...rowTopLanes)*26
+ if(maxTopPad>0){
+  // Shift top row down so overhead stepped brackets never clip at y < 0
+  // Note: compute directly using offsetY adjustment on SVG viewBox/height below
+ }
+ const BRACKET_STEP_Y=26
+ const BRACKET_BASE_Y=24
+ let extraTopY=rowTopLanes[0]?rowTopLanes[0]*BRACKET_STEP_Y+22:0
+ if(extraTopY>0){
+  // Rebuild cards with top headroom shift cleanly via SVG translate? Simpler: draw cards & paths shifted with view coords
+  const shiftY=extraTopY
+  pos.forEach(v=>{v.y+=shiftY})
+  rowY.forEach((v,i)=>{rowY[i]=v+shiftY})
+  H+=shiftY
+  cards=''
+  rows.forEach((r,i)=>r.forEach(p=>{
+   const x=xPos.get(p.id),y=rowY[i]
+   const ob=p.birthOrder?`<span class="order-badge" title="Birth order: ${esc(ordinal(p.birthOrder))}">${esc(ordinal(p.birthOrder))}</span>`:''
+   const gb=genderIcon(p.gender)
+   const hasPartner=getPartnerIds(p).length>0
+   const clickTip=hasPartner?'Click card to show children · Click photo to '+(isDev?'edit':'view'):'Open profile'
+   cards+=`<div class="node ${p.dead?"memorial":""}" data-id="${p.id}" title="${clickTip}" style="top:${y}px;left:${x-85}px">${ob}${gb}<button title="Open profile" onclick="event.stopPropagation();${isDev?'edit':'profile'}('${p.id}')">${avatar(p)}</button><div class=parts>${parts(p)}</div><small>${p.birth?'b. '+p.birth.slice(0,4):'View profile'}${p.dead?' <span class=memory>† '+(p.death?p.death.slice(0,4):'Deceased')+'</span>':''}</small></div>`
+  }))
+ }
+ for(const b of partnerBrackets){
+  const aPos=pos.get(b.anchor.id),tPos=pos.get(b.target.id)
+  const dir=tPos.x>=aPos.x?1:-1
+  // Stagger stem X positions inside the anchor card's top edge so lines NEVER overlap
+  const spread=18
+  const startX=aPos.x + dir*( (b.totalSteps-1-b.step)*spread - ((b.totalSteps-1)*spread)/2 )
+  const endX=tPos.x
+  const topY=Math.min(aPos.y,tPos.y) - BRACKET_BASE_Y - b.step*BRACKET_STEP_Y
+  const startY=aPos.y
+  const endY=tPos.y - 2
+  const d=`M${startX} ${startY}V${topY}H${endX}V${endY}`
+  const relAttr=`${b.anchor.id},${b.target.id}`
+  halos+=`<path data-rel="${relAttr}" d="${d}" stroke="#ffffff" stroke-width="6" fill="none"/>`
+  paths+=`<path data-rel="${relAttr}" d="${d}" stroke="${b.col}" stroke-width="2.8" stroke-linejoin="miter" fill="none"/>`
+  // Crisp downward arrowhead pointing onto the partner card top edge (Proposal.png style)
+  arrows+=`<polygon data-rel="${relAttr}" points="${endX-6},${endY-10} ${endX+6},${endY-10} ${endX},${endY+2}" fill="${b.col}"/>`
+  // Order + heart pill neatly placed on the horizontal segment
+  const midX=(startX+endX)/2
+  const label=b.ord?`${ordinal(b.ord)} ♥`:'♥'
+  const pillW=b.ord?44:24
+  paths+=`<rect data-rel="${relAttr}" x="${midX-pillW/2}" y="${topY-10}" width="${pillW}" height="20" rx="10" fill="#ffffff" stroke="${b.col}" stroke-width="1.8"/>`
+  paths+=`<text data-rel="${relAttr}" x="${midX}" y="${topY+4}" text-anchor="middle" fill="${b.col}" font-size="11" font-weight="700" stroke="none">${esc(label)}</text>`
+ }
+
+ // Draw NON-OVERLAPPING family connection lines with white halos & moving arrows
+ rowGroups.forEach((groups,rIdx)=>{
+  const childY=rowY[rIdx]
+  const totalLanes=rowLaneCount[rIdx]
+  const baseLaneTop=childY-26-(totalLanes-1)*LANE_GAP
+  for(const g of groups){
+   const laneY=baseLaneTop+g.lane*LANE_GAP
+   const startY=rowY[g.parentRow]+g.startYOffset
+   const relAttr=[...g.parentIds,...g.children.map(c=>c.id)].join(',')
+   // Stem down from parent anchor to its dedicated horizontal lane
+   const stemD=`M${g.startX} ${startY}V${laneY}`
+   halos+=`<path data-rel="${relAttr}" d="${stemD}" stroke="#ffffff" stroke-width="5.5" fill="none"/>`
+   paths+=`<path data-rel="${relAttr}" d="${stemD}" stroke="${g.col}" stroke-width="2.5" fill="none"/>`
+   // Horizontal bus strictly spanning only its own children + anchor
+   const busMin=Math.min(g.startX,...g.children.map(c=>c.x))
+   const busMax=Math.max(g.startX,...g.children.map(c=>c.x))
+   if(busMax-busMin>1){
+    const busD=`M${busMin} ${laneY}H${busMax}`
+    halos+=`<path data-rel="${relAttr}" d="${busD}" stroke="#ffffff" stroke-width="5.5" fill="none"/>`
+    paths+=`<path data-rel="${relAttr}" d="${busD}" stroke="${g.col}" stroke-width="2.5" fill="none"/>`
+   }
+   // Drop line + moving arrow down to each child
+   for(const ch of g.children){
+    const pid='fp_'+pathIdx++
+    const fullD=`M${g.startX} ${startY}V${laneY}H${ch.x}V${childY}`
+    const dropD=`M${ch.x} ${laneY}V${childY}`
+    halos+=`<path data-rel="${relAttr}" d="${dropD}" stroke="#ffffff" stroke-width="5.5" fill="none"/>`
+    paths+=`<path data-rel="${relAttr}" d="${dropD}" stroke="${g.col}" stroke-width="2.5" fill="none"/>`
+    paths+=`<path id="${pid}" data-rel="${relAttr}" d="${fullD}" stroke="${g.isPartnered?'#ffffff':'none'}" stroke-opacity="0.45" stroke-width="2.2" class="${g.isPartnered?'link-animated':''}" fill="none"/>`
+    if(g.isPartnered){
+     arrows+=`<g data-rel="${relAttr}"><polygon points="-5,-4 6,0 -5,4" fill="${g.col}"><animateMotion dur="2.8s" repeatCount="indefinite" rotate="auto"><mpath href="#${pid}"/></animateMotion></polygon></g>`
+    }
+   }
+  }
+ })
+
+ $('#graph').innerHTML=a.length?`<svg width="${W}" height="${H}" fill="none">${halos}${paths}${arrows}</svg>`+cards:(isDev?'<button onclick="edit()">+ Add first member</button>':'<p>No members yet</p>')
+ bindBoardPan()
+ renderFocusBar()
+ applyFocusHighlight()
+ fit()
+}
+
+let isFullscreen=false
+function toggleFullscreen(){
+ const panel=$('.layout .panel')
+ if(!panel)return
+ isFullscreen=!isFullscreen
+ panel.classList.toggle('is-fullscreen',isFullscreen)
+ document.body.style.overflow=isFullscreen?'hidden':''
+ const btn=$('#fsBtn')
+ if(btn){btn.title=isFullscreen?'Exit full screen':'Full screen';btn.innerHTML=isFullscreen?'✕ Exit':'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>'}
+ if(isFullscreen){
+  try{if(panel.requestFullscreen&&!document.fullscreenElement)panel.requestFullscreen().catch(()=>{})}catch{}
+ }else{
+  try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch{}
+ }
+ setTimeout(fit,40)
+}
+document.addEventListener('fullscreenchange',()=>{
+ if(!document.fullscreenElement&&isFullscreen){
+  isFullscreen=false
+  const panel=$('.layout .panel');if(panel)panel.classList.remove('is-fullscreen')
+  document.body.style.overflow=''
+  const btn=$('#fsBtn');if(btn){btn.title='Full screen';btn.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>'}
+  setTimeout(fit,40)
+ }
+})
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&isFullscreen&&!modal.open)toggleFullscreen()
+})
+
+function openPrintModal(){
+ const opts=data.people.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')
+ show('Print family tree',`
+  <p>Choose whether to print the entire family tree or a specific branch.</p>
+  <label class=toggle-row style="margin-top:12px"><span><b>Whole family tree</b><small>Includes all ${data.people.length} members and branches</small></span><input type=radio name=pScope value=all checked></label>
+  <label class=toggle-row><span><b>Specific branch</b><small>Prints the selected member, parents, partners, siblings &amp; descendants</small></span><input type=radio name=pScope value=branch></label>
+  <label id=pBranchWrap hidden>Branch root member<select id=pRoot>${opts}</select></label>
+  <div class=row style="margin-top:16px;flex-wrap:wrap">
+   <button type=button class=green id=doPrintBtn>🖨 Print now</button>
+   <button type=button onclick="modal.close()">Cancel</button>
+  </div>
+ `)
+ const radios=modal.querySelectorAll('input[name=pScope]')
+ const wrap=$('#pBranchWrap')
+ radios.forEach(r=>r.onchange=()=>{wrap.hidden=modal.querySelector('input[name=pScope]:checked').value!=='branch'})
+ $('#doPrintBtn').onclick=()=>{
+  const scope=modal.querySelector('input[name=pScope]:checked').value
+  const rootId=$('#pRoot').value
+  modal.close()
+  printBranch(scope==='branch'?rootId:'')
+ }
+}
+function collectBranch(rootId){
+ if(!rootId)return data.people
+ const byId=new Map(data.people.map(p=>[p.id,p]))
+ const ids=new Set([rootId])
+ const root=byId.get(rootId)
+ if(!root)return data.people
+ // Include parents & siblings
+ for(const pid of (root.parents||[]))if(byId.has(pid))ids.add(pid)
+ for(const p of data.people){
+  if((p.parents||[]).some(pid=>(root.parents||[]).includes(pid)))ids.add(p.id)
+ }
+ // BFS descendants + their partners
+ const queue=[rootId]
+ while(queue.length){
+  const cur=queue.shift()
+  const cp=byId.get(cur)
+  if(cp){
+   for(const pr of getPartnerIds(cp))if(byId.has(pr))ids.add(pr)
+  }
+  for(const p of data.people){
+   if(((p.parents||[]).includes(cur)||p.father===cur||p.mother===cur)&&!ids.has(p.id)){
+    ids.add(p.id);queue.push(p.id)
+   }
+  }
+ }
+ return data.people.filter(p=>ids.has(p.id))
+}
+function printBranch(rootId){
+ const prevActive=active
+ const subset=collectBranch(rootId)
+ const rootName=rootId?(data.people.find(x=>x.id===rootId)?.name||'Selected branch'):'All branches'
+ const sheet=$('#printSheet')
+ if(!sheet)return
+ // Render into temporary print container using current tree markup
+ const savedDataPeople=data.people
+ data.people=subset.map(x=>({...x,parents:(x.parents||[]).filter(id=>subset.some(s=>s.id===id)),partners:normalizePartners(x).filter(pr=>subset.some(s=>s.id===pr.id))}))
+ active=''
+ tree(false)
+ const graphHtml=$('#graph').innerHTML
+ const pw=W,ph=H
+ // Restore full tree right away
+ data.people=savedDataPeople
+ active=prevActive
+ tree(editor)
+
+ const maxW=1020,maxH=640
+ const scale=Math.min(1,maxW/Math.max(1,pw),maxH/Math.max(1,ph))
+ sheet.innerHTML=`<div class="p-head"><h2>${esc(data.title)} — ${esc(rootName)}</h2><small>${subset.length} members · Printed ${today()}</small></div><div class="p-canvas" style="height:${Math.ceil(ph*scale)+12}px"><div id="printGraph" style="width:${pw}px;height:${ph}px;transform:scale(${scale})">${graphHtml}</div></div>`
+ setTimeout(()=>{window.print()},120)
+}
+
+function fit(){
+ const b=$('.board');if(!b)return
+ const cw=b.clientWidth||800,ch=b.clientHeight||560
+ z=Math.max(.38,Math.min(1.12,cw/W,ch/H))
+ panX=(cw-W*z)/2
+ panY=Math.max(12,(ch-H*z)/2)
+ applyGraphTransform()
+}
+function zoom(v){
+ const b=$('.board');if(!b)return
+ const cx=b.clientWidth/2,cy=b.clientHeight/2
+ const prevZ=z
+ z=Math.min(2.2,Math.max(.18,v))
+ panX=cx-(cx-panX)*(z/prevZ)
+ panY=cy-(cy-panY)*(z/prevZ)
+ applyGraphTransform()
+}
+window.onresize=()=>{if(!page&&data)fit();resizeThemeBg()}
+function show(title,html){modal.innerHTML='<div class=row><h2>'+title+'</h2><button aria-label="Close" class=plain onclick="modal.close()">✕</button></div>'+html;modal.showModal();modal.scrollTop=0}
+function profile(id){
+ let p=data.people.find(x=>x.id===id),fb=facebook(p.facebook)
+ let links=(ids)=>ids.map(id=>data.people.find(x=>x.id===id)).filter(Boolean).map(x=>'<button class="wide" onclick="profile(&quot;'+x.id+'&quot;)">'+esc(x.name)+'</button>').join('')
+ let rel=[['Parents',p.parents],['Partners',getPartnerIds(p)],['Children',data.people.filter(x=>x.parents.includes(id)).map(x=>x.id)]].map(([label,ids])=>{let l=links(ids);return l?'<p>'+label+'</p>'+l:''}).join('')
+ let fields=[
+  ['Nickname',esc(p.nick)],
+  ['Birth Gender',esc(p.gender)],
+  ['Birth date',esc(p.birth)],
+  ['Birth Order',p.birthOrder?esc(ordinal(p.birthOrder)):''],
+  ['Partner Order',p.partner&&p.partnerOrder?esc(ordinal(p.partnerOrder)):''],
+  ['Place Of Birth',esc(p.pob)],
+  ['Death date',p.dead?esc(p.death):''],
+  ['Location',formatLocationHtml(p.place)],
+  ['Phone',esc(p.phone)],
+  ['Email',esc(p.email)],
+  ['Notes',esc(p.notes)]
+ ].filter(x=>x[1]).map(([l,v])=>'<p><b>'+l+'</b><br>'+v+'</p>').join('')
+ show('Member profile',avatar(p)+'<h3>'+esc(p.name)+(p.dead?' <span class=memory>† Deceased</span>':'')+'</h3>'+fields+(fb?'<a target="_blank" rel="noopener noreferrer" href="'+esc(fb)+'">Open Facebook profile ↗</a>':'')+rel)
+ modal.scrollTop=0
+}
+
+function facebook(v){
+ if(!v||typeof v!=='string')return ''
+ try{let u=new URL(/^https?:/i.test(v)?v:'https://'+v)
+ if(!['facebook.com','www.facebook.com','m.facebook.com','fb.com'].includes(u.hostname)||u.username||u.password||u.port||!['http:','https:'].includes(u.protocol))return ''
+ u.protocol='https:';return u.href}catch{return ''}
+}
+function loadLook(){
+ try{
+  let raw=JSON.parse(localStorage.getItem('kinwood-look')||'null')
+  if(Array.isArray(raw))return {mode:raw[0]||'System',theme:raw[1]||'Forest',glass:false}
+  if(raw&&typeof raw==='object')return {mode:raw.mode||'System',theme:raw.theme||'Forest',glass:Boolean(raw.glass)}
+ }catch{}
+ return {mode:'System',theme:'Forest',glass:false}
+}
+function applyTheme(mode,theme,glass=false){
+ let r=document.documentElement;r.dataset.theme=theme;r.classList.toggle('dark',mode==='Dark'||(mode==='System'&&matchMedia('(prefers-color-scheme: dark)').matches));r.classList.toggle('glass',Boolean(glass));r.dataset.mode=mode;r.dataset.glass=glass?'1':'0'
+ try{localStorage.setItem('kinwood-look',JSON.stringify({mode,theme,glass:Boolean(glass)}))}catch{}
+ if(window._kinwoodThemeReady&&typeof rebuildThemeScene==='function')rebuildThemeScene()
+}
+{let l=loadLook();applyTheme(l.mode,l.theme,l.glass)}
+matchMedia('(prefers-color-scheme: dark)').onchange=()=>{let d=document.documentElement.dataset;if(d.mode==='System')applyTheme(d.mode,d.theme,d.glass==='1')}
+function appearance(){
+ let d=document.documentElement.dataset,isGlass=d.glass==='1'
+ show('Settings',`<label>Display mode<select id=mode><option>System</option><option>Light</option><option>Dark</option></select></label><label>Color theme<select id=theme><option>Forest</option><option>Ocean</option><option>Plum</option></select></label><label class=toggle-row><span><b>Liquid glass design</b><small>Translucent frosted glass UI across Kinwood</small></span><input id=glass type=checkbox ${isGlass?'checked':''}></label><label class=toggle-row><span><b>Birthday alarm</b><small>Plays a sound when a birthday is today</small></span><input id=sound type=checkbox></label>
+<div id=alarmOpts style="margin:6px 0 12px">
+ <label style="margin:6px 0">Alarm sound
+  <div class=sound-row>
+   <select id=alarmSound>${ALARM_SOUNDS.map(s=>`<option value="${s.id}">${esc(s.label)}</option>`).join('')}</select>
+   <button type=button id=testSoundBtn>▶ Test</button>
+  </div>
+ </label>
+ <div class=custom-sound-box id=customSoundWrap hidden>
+  <b id=customSoundLabel>No custom audio uploaded</b>
+  <input type=file id=customSoundFile accept="audio/*">
+  <button type=button class=plain id=clearCustomSound style="padding:2px 0;margin:4px 0 0;font-size:12px">Remove custom audio</button>
+ </div>
+</div><button class="green wide" onclick="modal.close()">Done</button>`)
+ $('#sound').checked=alarm;$('#sound').onchange=e=>{alarm=e.target.checked;localStorage.setItem(key,alarm?'yes':'no');if(alarm){ring();if(!upcoming().some(x=>!x.days))setTimeout(()=>played='',1000)}}
+ let m=$('#mode'),t=$('#theme'),g=$('#glass');m.value=d.mode;t.value=d.theme;m.onchange=t.onchange=g.onchange=()=>applyTheme(m.value,t.value,g.checked)
+}
+let last=today();setInterval(()=>{if(data&&last!==today()&&!modal.open){last=today();render()}},60000)
+let rev,active='',busy=false
+const editor=location.pathname==='/editor',key='alarm-'+location.pathname
+let token=location.hash.slice(1)||sessionStorage.getItem('editorToken')
+if(editor&&location.hash){sessionStorage.setItem('editorToken',token);history.replaceState(null,'','/editor')}
+async function refresh(){
+ if(data)return
+ try{
+  const r=await fetch('./data/family.json',{cache:'no-store'})
+  if(!r.ok)throw Error('Could not load ./data/family.json')
+  const v=await r.json()
+  for(const p of v.people){
+   if(!p.first){let n=(p.name||'').trim().split(/ +/);p.last=n.length>1?n.pop():'';p.first=n.join(' ')}
+   if(!('mother' in p)){p.father=(p.parents||[])[0]||'';p.mother=(p.parents||[])[1]||''}
+  }
+  syncAllPartners(v.people)
+  data=v;active='';render()
+  $('#offline').hidden=true
+ }catch(err){console.error(err);$('#offline').hidden=false;$('#offline').textContent='Could not load data/family.json. Make sure the data folder is uploaded to GitHub Pages.'}
+}
+function origin(id,role){
+ let p=data.people.find(x=>x.id===id)
+ let target=role==='first'?p:data.people.find(x=>x.id===p[role])
+ if(!target){
+  let roleLabel=role==='father'?'father':role==='mother'?'mother':'parent'
+  show('No father/Mother linked',`<div class=notice-box>No <b>${esc(roleLabel)}</b> is linked for <b>${esc(p.name)}</b>.</div><button class="green wide" onclick="modal.close()">Close</button>`)
+  return
+ }
+ active=target.id;render(0)
+}
+function branch(){
+ let p=data.people.find(x=>x.id===active)
+ if(!p)return data.people
+ let ids=new Set([p.id,...p.parents,...data.people.filter(x=>x.parents.some(y=>p.parents.includes(y))).map(x=>x.id)])
+ return data.people.filter(x=>ids.has(x.id)).map(x=>({...x,parents:x.parents.filter(y=>ids.has(y)),partner:ids.has(x.partner)?x.partner:'',partners:normalizePartners(x).filter(pr=>ids.has(pr.id))}))
+}
+function parts(p){
+ return [['first',p.first,'Parents and siblings'],['mother',p.middle,'Mother and her siblings'],['father',p.last,'Father and his siblings']].filter(x=>x[1]).map(([r,n,h])=>`<button title="${h}" onclick="origin('${p.id}','${r}')">${esc(n)}</button>`).join(' ')
+}
+let alarm=localStorage.getItem(key)==='yes',played='',ctx
+const ALARM_SOUNDS=[
+ {id:'chime',label:'Classic Chime'},
+ {id:'birthday',label:'Happy Birthday Melody'},
+ {id:'musicbox',label:'Gentle Music Box'},
+ {id:'marimba',label:'Joyful Marimba'},
+ {id:'fanfare',label:'Bell Fanfare'},
+ {id:'custom',label:'Custom audio file…'}
+]
+let customAudioEl=null
+function getAlarmConfig(){
+ try{
+  const raw=JSON.parse(localStorage.getItem('kinwood-alarm-cfg')||'null')
+  if(raw&&typeof raw==='object')return {sound:raw.sound||'chime',customName:raw.customName||'',customData:raw.customData||''}
+ }catch{}
+ return {sound:'chime',customName:'',customData:''}
+}
+function saveAlarmConfig(cfg){
+ try{localStorage.setItem('kinwood-alarm-cfg',JSON.stringify(cfg))}catch{}
+}
+let sessionCustomAudioData='',sessionCustomAudioName=''
+function playToneList(notes,wave='sine',gainPeak=.12){
+ ctx??=new AudioContext()
+ return ctx.resume().then(()=>{
+  if(ctx.state!=='running')return
+  let t=ctx.currentTime
+  for(const [hz,dur,gap=0] of notes){
+   if(hz>0){
+    const o=ctx.createOscillator(),g=ctx.createGain()
+    o.type=wave;o.frequency.value=hz
+    o.connect(g);g.connect(ctx.destination)
+    g.gain.setValueAtTime(0.001,t)
+    g.gain.linearRampToValueAtTime(gainPeak,t+0.02)
+    g.gain.exponentialRampToValueAtTime(0.001,t+dur)
+    o.start(t);o.stop(t+dur+0.04)
+   }
+   t+=dur+gap
+  }
+ })
+}
+async function ring(forcePreview=false){
+ try{
+  const cfg=getAlarmConfig()
+  const s=cfg.sound||'chime'
+  if(!forcePreview)played=today()
+  if(s==='custom'){
+   const src=sessionCustomAudioData||cfg.customData
+   if(src){
+    if(customAudioEl){customAudioEl.pause();customAudioEl.currentTime=0}
+    customAudioEl=new Audio(src)
+    await customAudioEl.play()
+    return
+   }
+  }
+  if(s==='birthday'){
+   // Classic Happy Birthday first phrase
+   await playToneList([
+    [392,.22,.03],[392,.14,.03],[440,.35,.04],[392,.35,.04],[523,.35,.04],[494,.55,.12],
+    [392,.22,.03],[392,.14,.03],[440,.35,.04],[392,.35,.04],[587,.35,.04],[523,.65,.02]
+   ],'triangle',.13)
+  }else if(s==='musicbox'){
+   await playToneList([
+    [784,.28,.02],[988,.28,.02],[1175,.3,.02],[1568,.45,.04],[1319,.3,.02],[1047,.55,.02]
+   ],'sine',.09)
+  }else if(s==='marimba'){
+   await playToneList([
+    [262,.16,.02],[330,.16,.02],[392,.16,.02],[523,.26,.04],[392,.16,.02],[523,.45,.02]
+   ],'triangle',.16)
+  }else if(s==='fanfare'){
+   await playToneList([
+    [523,.22,.03],[523,.14,.03],[659,.22,.03],[784,.36,.04],[1047,.62,.02]
+   ],'sine',.13)
+  }else{
+   await playToneList([
+    [523,.5,.0-.28],[659,.5,-0.28],[784,.5,-0.28],[1046,.6,0]
+   ].map(([f,d])=>[f,d,-d+0.22]),'sine',.12)
+  }
+ }catch{}
+}
+function celebrate(){
+ let a=upcoming().filter(x=>!x.days),el=$('#party'),id=today()+JSON.stringify(a.map(x=>x.p.id))
+ el.hidden=!a.length||sessionStorage.dismissed===id
+ el.innerHTML='<strong>🎂 Happy birthday, '+a.map(x=>esc(x.p.name)).join(' &amp; ')+'!</strong><button onclick="sessionStorage.dismissed=this.parentNode.dataset.id;this.parentNode.hidden=true">Dismiss</button>';el.dataset.id=id
+ if(a.length&&alarm&&played!==today())ring()
+}
+document.addEventListener('pointerdown',()=>{if(data&&alarm&&played!==today()&&upcoming().some(x=>!x.days))ring()})
+
+/* === Three.js 2D Flat Animations (Candle Flames + Forest/Ocean/Plum Themes) === */
+var themeRenderer,themeScene,themeCamera,themeAnimId,themeItems={}
+var cakeRenderer,cakeScene,cakeCamera,cakeAnimId,cakeFlames=[]
+window._kinwoodThemeReady=true
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches
+
+function makeTeardropGeo(w,h){
+ const s=new THREE.Shape()
+ s.moveTo(0,0)
+ s.bezierCurveTo(w,h*0.18,w*0.85,h*0.68,0,h)
+ s.bezierCurveTo(-w*0.85,h*0.68,-w,h*0.18,0,0)
+ return new THREE.ShapeGeometry(s,14)
+}
+function makeLeafGeo(len,wid){
+ const s=new THREE.Shape()
+ s.moveTo(0,-len*0.5)
+ s.quadraticCurveTo(wid,-len*0.15,0,len*0.5)
+ s.quadraticCurveTo(-wid,-len*0.15,0,-len*0.5)
+ return new THREE.ShapeGeometry(s,10)
+}
+function initCandleFlames(){
+ if(cakeAnimId){cancelAnimationFrame(cakeAnimId);cakeAnimId=null}
+ if(cakeRenderer){cakeRenderer.dispose();cakeRenderer=null}
+ const canvas=$('#cake-canvas')
+ if(!canvas||!window.THREE)return
+ cakeRenderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true})
+ cakeRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2))
+ cakeRenderer.setSize(104,104,false)
+ cakeScene=new THREE.Scene()
+ // Map SVG 100x100 coords (y flipped)
+ cakeCamera=new THREE.OrthographicCamera(0,100,100,0,-10,10)
+ cakeFlames=[]
+ const positions=[[28,100-31],[52,100-22],[76,100-31]]
+ const outerGeo=makeTeardropGeo(6.4,15.5)
+ const innerGeo=makeTeardropGeo(3.6,9.5)
+ const coreGeo=new THREE.CircleGeometry(1.9,12)
+ const glowGeo=new THREE.CircleGeometry(11.5,18)
+ const sparkGeo=new THREE.CircleGeometry(1.15,8)
+ positions.forEach(([x,y],i)=>{
+  const pivot=new THREE.Group()
+  pivot.position.set(x,y+1.5,0)
+  const glow=new THREE.Mesh(glowGeo,new THREE.MeshBasicMaterial({color:0xffb84d,transparent:true,opacity:0.28}))
+  glow.position.set(0,7,-1)
+  const outer=new THREE.Mesh(outerGeo,new THREE.MeshBasicMaterial({color:0xf28722}))
+  const inner=new THREE.Mesh(innerGeo,new THREE.MeshBasicMaterial({color:0xffe26a}))
+  inner.position.set(0,1.6,1)
+  const core=new THREE.Mesh(coreGeo,new THREE.MeshBasicMaterial({color:0xfffbe0}))
+  core.position.set(0,3.8,2)
+  pivot.add(glow,outer,inner,core)
+  cakeScene.add(pivot)
+  const spark=new THREE.Mesh(sparkGeo,new THREE.MeshBasicMaterial({color:0xffd166,transparent:true,opacity:0.7}))
+  cakeScene.add(spark)
+  cakeFlames.push({pivot,glow,outer,inner,spark,baseX:x,baseY:y+1.5,phase:i*2.15})
+ })
+ function animateCake(t){
+  const s=t*0.001
+  for(const f of cakeFlames){
+   const w=Math.sin(s*6.2+f.phase)*0.11+Math.sin(s*11.4+f.phase*1.7)*0.045
+   const stretch=1+Math.sin(s*8.5+f.phase*1.3)*0.1+Math.cos(s*14.1+f.phase)*0.04
+   f.pivot.rotation.z=w
+   f.pivot.scale.set(1-(stretch-1)*0.25,stretch,1)
+   f.inner.rotation.z=-w*0.5
+   f.glow.scale.setScalar(0.92+Math.sin(s*7.2+f.phase)*0.14)
+   f.glow.material.opacity=0.22+Math.sin(s*9.3+f.phase)*0.08
+   const sp=(s*0.9+f.phase*0.3)%1
+   f.spark.position.set(f.baseX+Math.sin(s*5+f.phase)*3.5,f.baseY+13+sp*12,3)
+   f.spark.material.opacity=(1-sp)*0.85
+   f.spark.scale.setScalar(1-sp*0.6)
+  }
+  cakeRenderer.render(cakeScene,cakeCamera)
+  if(!reducedMotion)cakeAnimId=requestAnimationFrame(animateCake)
+ }
+ animateCake(0)
+}
+
+function buildTree(x,y,h,w,col,trunkCol,kind){
+ const g=new THREE.Group()
+ g.position.set(x,y,0)
+ if(trunkCol!==null){
+  const tw=w*0.16,th=h*0.34
+  const trunk=new THREE.Mesh(new THREE.PlaneGeometry(tw,th),new THREE.MeshBasicMaterial({color:trunkCol}))
+  trunk.position.set(0,th*0.5,0)
+  g.add(trunk)
+ }
+ const crown=new THREE.Group()
+ if(kind==='pine'){
+  const tiers=3
+  for(let i=0;i<tiers;i++){
+   const tw=w*(1-i*0.22),th=h*(0.38-i*0.04),ty=h*0.24+i*(h*0.22)
+   const s=new THREE.Shape()
+   s.moveTo(-tw*0.5,0);s.lineTo(0,th);s.lineTo(tw*0.5,0);s.closePath()
+   const m=new THREE.Mesh(new THREE.ShapeGeometry(s),new THREE.MeshBasicMaterial({color:col}))
+   m.position.set(0,ty,0.1+i*0.02)
+   crown.add(m)
+  }
+ }else{
+  const r=w*0.46
+  const m=new THREE.Mesh(new THREE.CircleGeometry(r,20),new THREE.MeshBasicMaterial({color:col}))
+  m.position.set(0,h*0.56,0.1)
+  crown.add(m)
+  const m2=new THREE.Mesh(new THREE.CircleGeometry(r*0.72,18),new THREE.MeshBasicMaterial({color:col}))
+  m2.position.set(-r*0.45,h*0.44,0.1)
+  crown.add(m2)
+  const m3=new THREE.Mesh(new THREE.CircleGeometry(r*0.7,18),new THREE.MeshBasicMaterial({color:col}))
+  m3.position.set(r*0.48,h*0.42,0.1)
+  crown.add(m3)
+ }
+ g.add(crown)
+ return {group:g,crown}
+}
+
+function buildCoral(x,y,scale,col,kind){
+ const g=new THREE.Group()
+ g.position.set(x,y,0)
+ const mat=new THREE.MeshBasicMaterial({color:col})
+ if(kind==='branch'){
+  const s=new THREE.Shape()
+  s.moveTo(-8,0)
+  s.lineTo(-9,30);s.lineTo(-26,56);s.quadraticCurveTo(-30,66,-20,66);s.lineTo(-10,48)
+  s.lineTo(-8,86);s.quadraticCurveTo(-2,96,6,86);s.lineTo(8,52)
+  s.lineTo(20,72);s.quadraticCurveTo(30,74,28,62);s.lineTo(11,34)
+  s.lineTo(10,0);s.closePath()
+  g.add(new THREE.Mesh(new THREE.ShapeGeometry(s),mat))
+ }else{
+  const c1=new THREE.Mesh(new THREE.CircleGeometry(22,18),mat);c1.position.set(0,18,0)
+  const c2=new THREE.Mesh(new THREE.CircleGeometry(15,16),mat);c2.position.set(-18,12,0)
+  const c3=new THREE.Mesh(new THREE.CircleGeometry(14,16),mat);c3.position.set(18,10,0)
+  g.add(c1,c2,c3)
+ }
+ g.scale.setScalar(scale)
+ return g
+}
+
+function buildFish(col,accentCol,scale){
+ const g=new THREE.Group()
+ const bodyShape=new THREE.Shape()
+ bodyShape.absellipse(0,0,22,12,0,Math.PI*2,false,0)
+ g.add(new THREE.Mesh(new THREE.ShapeGeometry(bodyShape,18),new THREE.MeshBasicMaterial({color:col})))
+ const stripe=new THREE.Mesh(new THREE.PlaneGeometry(5,20),new THREE.MeshBasicMaterial({color:accentCol,transparent:true,opacity:0.85}))
+ stripe.position.set(-2,0,0.2)
+ g.add(stripe)
+ const dorsalShape=new THREE.Shape()
+ dorsalShape.moveTo(-8,10);dorsalShape.quadraticCurveTo(2,22,10,10);dorsalShape.closePath()
+ g.add(new THREE.Mesh(new THREE.ShapeGeometry(dorsalShape),new THREE.MeshBasicMaterial({color:accentCol})))
+ const tailPivot=new THREE.Group()
+ tailPivot.position.set(-20,0,0)
+ const tailShape=new THREE.Shape()
+ tailShape.moveTo(0,0);tailShape.lineTo(-14,11);tailShape.lineTo(-11,0);tailShape.lineTo(-14,-11);tailShape.closePath()
+ tailPivot.add(new THREE.Mesh(new THREE.ShapeGeometry(tailShape),new THREE.MeshBasicMaterial({color:accentCol})))
+ g.add(tailPivot)
+ const eyeWhite=new THREE.Mesh(new THREE.CircleGeometry(3.2,10),new THREE.MeshBasicMaterial({color:0xffffff}))
+ eyeWhite.position.set(12,3,0.4)
+ const eye=new THREE.Mesh(new THREE.CircleGeometry(1.7,10),new THREE.MeshBasicMaterial({color:0x162430}))
+ eye.position.set(12.8,3,0.5)
+ g.add(eyeWhite,eye)
+ g.scale.setScalar(scale)
+ return {group:g,tail:tailPivot}
+}
+
+function buildHillBand(w,baseH,amp,freq,phase,col,z){
+ const s=new THREE.Shape()
+ s.moveTo(0,0)
+ for(let x=0;x<=w;x+=Math.max(24,w/32)){
+  const y=baseH+Math.sin(x*freq+phase)*amp+Math.cos(x*freq*0.5+phase)*amp*0.35
+  s.lineTo(x,y)
+ }
+ s.lineTo(w,baseH+Math.sin(w*freq+phase)*amp)
+ s.lineTo(w,0);s.closePath()
+ const m=new THREE.Mesh(new THREE.ShapeGeometry(s),new THREE.MeshBasicMaterial({color:col}))
+ m.position.z=z
+ return m
+}
+
+function resizeThemeBg(){
+ if(!themeRenderer)return
+ const w=window.innerWidth,h=window.innerHeight
+ themeRenderer.setSize(w,h,false)
+ themeCamera.left=0;themeCamera.right=w;themeCamera.top=h;themeCamera.bottom=0
+ themeCamera.updateProjectionMatrix()
+ rebuildThemeScene()
+}
+
+function rebuildThemeScene(){
+ const canvas=$('#theme-bg')
+ if(!canvas||!window.THREE)return
+ if(!themeRenderer){
+  themeRenderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true})
+  themeRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2))
+  themeScene=new THREE.Scene()
+  themeCamera=new THREE.OrthographicCamera(0,window.innerWidth,window.innerHeight,0,-50,50)
+ }
+ const w=window.innerWidth,h=window.innerHeight
+ themeRenderer.setSize(w,h,false)
+ themeCamera.left=0;themeCamera.right=w;themeCamera.top=h;themeCamera.bottom=0
+ themeCamera.updateProjectionMatrix()
+ while(themeScene.children.length)themeScene.remove(themeScene.children[0])
+ const theme=document.documentElement.dataset.theme||'Forest'
+ const dark=document.documentElement.classList.contains('dark')
+ themeItems={theme,trees:[],leaves:[],motes:[],fish:[],bubbles:[],kelps:[],rays:[],petals:[]}
+
+ if(theme==='Forest'){
+  const farHill=dark?0x132c23:0xcce6d5
+  const midHill=dark?0x1a3b2e:0xb0d6be
+  const nearHill=dark?0x21493a:0x8cc0a0
+  const farTree=dark?0x17352a:0xaed3bc
+  const midTree=dark?0x204738:0x7fb594
+  const nearTree=dark?0x2a5c48:0x539470
+  const trunkCol=dark?0x3a2a20:0x7c5b44
+  themeScene.add(buildHillBand(w,h*0.21,28,0.004,0.4,farHill,-20))
+  themeScene.add(buildHillBand(w,h*0.14,22,0.006,1.8,midHill,-10))
+  themeScene.add(buildHillBand(w,h*0.075,14,0.007,3.2,nearHill,0))
+
+  // Layered flat forest trees across the viewport
+  const countFar=Math.max(8,Math.floor(w/115))
+  for(let i=0;i<=countFar;i++){
+   const tx=(i/countFar)*w+((i*37)%40-20)
+   const th=135+((i*53)%90)
+   const tr=buildTree(tx,h*0.15,th,th*0.48,farTree,null,i%3===0?'round':'pine')
+   tr.group.position.z=-15
+   themeScene.add(tr.group)
+   themeItems.trees.push({crown:tr.crown,speed:0.7+(i%5)*0.15,phase:i*0.9,amp:0.025})
+  }
+  const countMid=Math.max(7,Math.floor(w/145))
+  for(let i=0;i<=countMid;i++){
+   const tx=(i/countMid)*w+((i*61)%55-25)
+   const th=155+((i*41)%85)
+   const tr=buildTree(tx,h*0.08,th,th*0.5,midTree,trunkCol,i%2===0?'pine':'round')
+   tr.group.position.z=-6
+   themeScene.add(tr.group)
+   themeItems.trees.push({crown:tr.crown,speed:0.85+(i%4)*0.2,phase:i*1.3,amp:0.035})
+  }
+  // Tall framing forest trees on left and right sides
+  const sidePositions=[w*0.03,w*0.09,w*0.91,w*0.97]
+  sidePositions.forEach((tx,i)=>{
+   const th=230+(i%2)*60
+   const tr=buildTree(tx,0,th,th*0.46,nearTree,trunkCol,i%2===0?'pine':'round')
+   tr.group.position.z=2
+   themeScene.add(tr.group)
+   themeItems.trees.push({crown:tr.crown,speed:1.0+i*0.12,phase:i*1.7,amp:0.042})
+  })
+
+  // Falling 2D flat leaves
+  const leafCols=dark?[0x4da87b,0x73c995,0xa3de9c,0xd6b465,0xde8f5a]:[0x3a8f5e,0x5eb373,0x85ca82,0xe0b75e,0xd98a55]
+  const leafGeo=makeLeafGeo(14,7.5)
+  for(let i=0;i<28;i++){
+   const m=new THREE.Mesh(leafGeo,new THREE.MeshBasicMaterial({color:leafCols[i%leafCols.length],transparent:true,opacity:0.88}))
+   const sc=0.65+Math.random()*0.75
+   m.scale.setScalar(sc)
+   m.position.set(Math.random()*w,Math.random()*h,12)
+   themeScene.add(m)
+   themeItems.leaves.push({mesh:m,vy:24+Math.random()*26,vx:12+Math.random()*18,phase:Math.random()*Math.PI*2,spin:(Math.random()-0.5)*1.8})
+  }
+  // Soft floating motes
+  const moteGeo=new THREE.CircleGeometry(3,10)
+  for(let i=0;i<18;i++){
+   const m=new THREE.Mesh(moteGeo,new THREE.MeshBasicMaterial({color:dark?0xb7f2c9:0xffffff,transparent:true,opacity:dark?0.25:0.45}))
+   m.position.set(Math.random()*w,Math.random()*h,5)
+   themeScene.add(m)
+   themeItems.motes.push({mesh:m,baseY:m.position.y,phase:Math.random()*6.28,speed:0.6+Math.random()*0.8})
+  }
+ }else if(theme==='Ocean'){
+  // Diagonal sunlit water rays
+  const rayCol=dark?0x4aa9d6:0xffffff
+  for(let i=0;i<6;i++){
+   const rw=60+(i%3)*45
+   const m=new THREE.Mesh(new THREE.PlaneGeometry(rw,h*1.25),new THREE.MeshBasicMaterial({color:rayCol,transparent:true,opacity:dark?0.045:0.13}))
+   m.position.set(w*(0.12+i*0.16),h*0.62,-25)
+   m.rotation.z=-0.26
+   themeScene.add(m)
+   themeItems.rays.push({mesh:m,baseOp:dark?0.045:0.13,phase:i*1.1})
+  }
+  // Seabed sand hills
+  themeScene.add(buildHillBand(w,h*0.11,20,0.005,0.5,dark?0x133447:0x74bde0,-15))
+  themeScene.add(buildHillBand(w,h*0.07,16,0.006,2.1,dark?0x1d3f50:0xe6d2a5,-5))
+  themeScene.add(buildHillBand(w,h*0.04,10,0.008,4.0,dark?0x264b5c:0xd9be8c,2))
+
+  // Swaying flat kelp
+  const kelpCol=dark?0x2b827c:0x2da388
+  const kelpPositions=[0.04,0.08,0.16,0.28,0.72,0.84,0.92,0.96]
+  kelpPositions.forEach((px,i)=>{
+   const kh=110+(i%3)*55
+   const s=new THREE.Shape()
+   s.moveTo(-7,0)
+   s.quadraticCurveTo(-15,kh*0.35,-5,kh*0.7)
+   s.quadraticCurveTo(2,kh*0.95,0,kh)
+   s.quadraticCurveTo(14,kh*0.82,6,kh*0.55)
+   s.quadraticCurveTo(15,kh*0.25,7,0)
+   s.closePath()
+   const m=new THREE.Mesh(new THREE.ShapeGeometry(s),new THREE.MeshBasicMaterial({color:kelpCol,transparent:true,opacity:0.9}))
+   m.position.set(w*px,h*0.02,1)
+   themeScene.add(m)
+   themeItems.kelps.push({mesh:m,speed:1.1+(i%3)*0.25,phase:i*0.9})
+  })
+
+  // Flat corals on seabed
+  const coralCols=dark?[0xd4626a,0xcf8458,0xb85e88,0x49a39f]:[0xf27d6e,0xf7a46d,0xe87395,0x58bfb2]
+  const coralSpecs=[[0.06,0.04,0.95,'branch'],[0.14,0.03,0.8,'bulb'],[0.24,0.03,0.7,'branch'],[0.42,0.02,0.65,'bulb'],[0.58,0.03,0.72,'branch'],[0.78,0.03,0.9,'bulb'],[0.88,0.04,1.05,'branch'],[0.95,0.03,0.78,'bulb']]
+  coralSpecs.forEach(([px,py,sc,kind],i)=>{
+   const c=buildCoral(w*px,h*py,sc,coralCols[i%coralCols.length],kind)
+   c.position.z=3
+   themeScene.add(c)
+  })
+
+  // Swimming 2D flat fish
+  const fishPalettes=dark?[[0xff9963,0xfff0d1],[0xf5c960,0xffffff],[0x6fc2ff,0xd9f2ff],[0xef7ea0,0xffe4ec],[0x7de0c5,0xffffff]]:[[0xff7e47,0xfff5e4],[0xffc84d,0xffffff],[0x2b95d6,0xdbf3ff],[0xef6c8e,0xffe6ee],[0x33b59d,0xe2fff9]]
+  for(let i=0;i<11;i++){
+   const pal=fishPalettes[i%fishPalettes.length]
+   const dir=i%2===0?1:-1
+   const sc=0.62+Math.random()*0.68
+   const f=buildFish(pal[0],pal[1],sc)
+   f.group.position.set(Math.random()*w,h*(0.18+Math.random()*0.68),8+i*0.1)
+   f.group.scale.x=dir*sc
+   themeScene.add(f.group)
+   themeItems.fish.push({group:f.group,tail:f.tail,dir,speed:26+Math.random()*38,baseY:f.group.position.y,phase:Math.random()*6.28,wagSpeed:6+Math.random()*3})
+  }
+
+  // Rising bubbles
+  const bGeo=new THREE.CircleGeometry(6,14)
+  const bHiGeo=new THREE.CircleGeometry(2,8)
+  for(let i=0;i<24;i++){
+   const g=new THREE.Group()
+   g.add(new THREE.Mesh(bGeo,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:dark?0.22:0.42})))
+   const hi=new THREE.Mesh(bHiGeo,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:dark?0.45:0.8}))
+   hi.position.set(-2,2,0.1)
+   g.add(hi)
+   const sc=0.45+Math.random()*1.1
+   g.scale.setScalar(sc)
+   g.position.set(Math.random()*w,Math.random()*h,10)
+   themeScene.add(g)
+   themeItems.bubbles.push({group:g,vy:22+Math.random()*30,baseX:g.position.x,phase:Math.random()*6.28})
+  }
+ }else{
+  // Plum theme soft flat hills + floating petals
+  themeScene.add(buildHillBand(w,h*0.14,26,0.004,0.8,dark?0x331e33:0xe6cce4,-15))
+  themeScene.add(buildHillBand(w,h*0.075,16,0.006,2.3,dark?0x452844:0xd7b3d4,-5))
+  const pCols=dark?[0xcf7cc6,0xeb9cd8,0xab62a8]:[0xb564ad,0xd98fd0,0xf0b5de]
+  const pGeo=makeLeafGeo(12,7)
+  for(let i=0;i<22;i++){
+   const m=new THREE.Mesh(pGeo,new THREE.MeshBasicMaterial({color:pCols[i%pCols.length],transparent:true,opacity:0.75}))
+   m.scale.setScalar(0.6+Math.random()*0.7)
+   m.position.set(Math.random()*w,Math.random()*h,10)
+   themeScene.add(m)
+   themeItems.petals.push({mesh:m,vy:18+Math.random()*20,vx:10+Math.random()*14,phase:Math.random()*6.28,spin:(Math.random()-0.5)*1.4})
+  }
+ }
+ if(!themeAnimId){
+  let lastT=performance.now()
+  function animateTheme(now){
+   const dt=Math.min(0.05,(now-lastT)*0.001);lastT=now
+   const s=now*0.001,cw=window.innerWidth,ch=window.innerHeight
+   for(const tr of themeItems.trees)tr.crown.rotation.z=Math.sin(s*tr.speed+tr.phase)*tr.amp
+   for(const l of themeItems.leaves){
+    l.mesh.position.y-=l.vy*dt
+    l.mesh.position.x+=Math.sin(s*1.8+l.phase)*l.vx*dt
+    l.mesh.rotation.z+=l.spin*dt
+    if(l.mesh.position.y<-20){l.mesh.position.y=ch+20;l.mesh.position.x=Math.random()*cw}
+   }
+   for(const m of themeItems.motes)m.mesh.position.y=m.baseY+Math.sin(s*m.speed+m.phase)*12
+   for(const r of themeItems.rays)r.mesh.material.opacity=r.baseOp*(0.72+Math.sin(s*0.9+r.phase)*0.28)
+   for(const k of themeItems.kelps)k.mesh.rotation.z=Math.sin(s*k.speed+k.phase)*0.075
+   for(const f of themeItems.fish){
+    f.group.position.x+=f.dir*f.speed*dt
+    f.group.position.y=f.baseY+Math.sin(s*1.6+f.phase)*9
+    f.tail.rotation.z=Math.sin(s*f.wagSpeed+f.phase)*0.32
+    if(f.dir>0&&f.group.position.x>cw+50)f.group.position.x=-50
+    if(f.dir<0&&f.group.position.x<-50)f.group.position.x=cw+50
+   }
+   for(const b of themeItems.bubbles){
+    b.group.position.y+=b.vy*dt
+    b.group.position.x=b.baseX+Math.sin(s*2.1+b.phase)*10
+    if(b.group.position.y>ch+20){b.group.position.y=-20;b.baseX=Math.random()*cw;b.group.position.x=b.baseX}
+   }
+   for(const p of themeItems.petals){
+    p.mesh.position.y-=p.vy*dt
+    p.mesh.position.x+=Math.sin(s*1.4+p.phase)*p.vx*dt
+    p.mesh.rotation.z+=p.spin*dt
+    if(p.mesh.position.y<-20){p.mesh.position.y=ch+20;p.mesh.position.x=Math.random()*cw}
+   }
+   themeRenderer.render(themeScene,themeCamera)
+   if(!reducedMotion)themeAnimId=requestAnimationFrame(animateTheme)
+  }
+  animateTheme(performance.now())
+ }else{
+  themeRenderer.render(themeScene,themeCamera)
+ }
+}
+rebuildThemeScene()
+refresh()
+</script></html>
