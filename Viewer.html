@@ -155,6 +155,35 @@ dialog .av{width:85px;height:85px}
 }
 #printSheet{display:none}
 
+
+:root[data-theme="Solar System"],:root.dark[data-theme="Solar System"]{
+  color-scheme:dark;
+  --bg:#060c1f;
+  --bg-grad:radial-gradient(circle at 12% 48%,#2b1c42 0%,#0b1533 38%,#040814 100%);
+  --card:rgba(13,22,48,.82);
+  --card-solid:#101b3b;
+  --ink:#eef4ff;
+  --soft:#9fb3d9;
+  --line:#2b3f73;
+  --dot:#223461;
+  --accent:#ffb74d;
+  --wash:rgba(255,183,77,.16);
+  --path:#6fa4e8;
+  --hero-bg:linear-gradient(135deg,#231c4a 0%,#3a2548 100%);
+  --hero-ink:#ffd580;
+  --orb1:rgba(255,183,77,.24);
+  --orb2:rgba(92,160,255,.26);
+  --orb3:rgba(164,102,255,.24);
+  --glass-bg:rgba(13,22,48,.58);
+  --glass-border:rgba(140,175,255,.22);
+  --glass-shadow:0 14px 38px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.15);
+}
+:root[data-theme="Solar System"] .node .parts button{color:#1d6ec7 !important}
+:root[data-theme="Solar System"] .green{background:#ffb74d;color:#101830}
+:root[data-theme="Solar System"] .green:hover{background:#ffc978;color:#101830}
+:root[data-theme="Solar System"] .logo svg{fill:#ffb74d}
+:root[data-theme="Solar System"] .logo path[stroke]{stroke:#ffb74d}
+
 #theme-bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;display:block}
 @media(max-width:950px){.layout{grid-template-columns:100%}header{height:auto;flex-wrap:wrap;padding:12px 4%}nav{order:3;width:100%;justify-content:center;margin-top:10px}main{width:94%;margin-top:20px}.board{height:500px}}
 @media(max-width:600px){nav{gap:0}button,nav button{padding:10px;font-size:13px}nav button svg{display:none}h1{font-size:28px}.bar{padding:8px}.row{gap:4px}.board{height:390px}.layout{margin-top:14px}.bar input{width:42%}#sample{padding:6px 0}.hero{padding:18px}.person{padding:14px}}
@@ -629,8 +658,19 @@ function tree(isDev=false){
   let gKey,startX,startYOffset,col,isPartnered
   if(isPaired){
    gKey='pair:'+pairKey(p0.id,p1.id)
-   startX=(xPos.get(p0.id)+xPos.get(p1.id))/2
-   startYOffset=69+13
+   const p0Multi=normalizePartners(p0).length>1
+   const p1Multi=normalizePartners(p1).length>1
+   if(p0Multi||p1Multi){
+    const anchor=normalizePartners(p0).length>=normalizePartners(p1).length?p0:p1
+    const target=anchor.id===p0.id?p1:p0
+    const dir=xPos.get(target.id)>=xPos.get(anchor.id)?-1:1
+    // Proposed Solution.png: drop straight down in the empty vertical gap just before the target partner card!
+    startX=xPos.get(target.id)+dir*114
+    startYOffset=-1000 // flag to anchor directly from overhead stepped bracket topY
+   }else{
+    startX=(xPos.get(p0.id)+xPos.get(p1.id))/2
+    startYOffset=69+13
+   }
    col=cMap.get(pairKey(p0.id,p1.id))||'#d95f43'
    isPartnered=true
   }else{
@@ -811,7 +851,9 @@ function tree(isDev=false){
   const baseLaneTop=childY-26-(totalLanes-1)*LANE_GAP
   for(const g of groups){
    const laneY=baseLaneTop+g.lane*LANE_GAP
-   const startY=rowY[g.parentRow]+g.startYOffset
+   const matchedBracket=(g.startYOffset===-1000)?partnerBrackets.find(b=>pairKey(b.anchor.id,b.target.id)===g.key.slice(5)):null
+   const startY=matchedBracket?(Math.min(pos.get(matchedBracket.anchor.id).y,pos.get(matchedBracket.target.id).y)-BRACKET_BASE_Y-matchedBracket.step*BRACKET_STEP_Y):rowY[g.parentRow]+g.startYOffset
+   const isMultiDrop=Boolean(matchedBracket)
    const relAttr=[...g.parentIds,...g.children.map(c=>c.id)].join(',')
    // Stem down from parent anchor to its dedicated horizontal lane
    const stemD=`M${g.startX} ${startY}V${laneY}`
@@ -1012,7 +1054,7 @@ function applyTheme(mode,theme,glass=false){
 matchMedia('(prefers-color-scheme: dark)').onchange=()=>{let d=document.documentElement.dataset;if(d.mode==='System')applyTheme(d.mode,d.theme,d.glass==='1')}
 function appearance(){
  let d=document.documentElement.dataset,isGlass=d.glass==='1'
- show('Settings',`<label>Display mode<select id=mode><option>System</option><option>Light</option><option>Dark</option></select></label><label>Color theme<select id=theme><option>Forest</option><option>Ocean</option><option>Plum</option></select></label><label class=toggle-row><span><b>Liquid glass design</b><small>Translucent frosted glass UI across Kinwood</small></span><input id=glass type=checkbox ${isGlass?'checked':''}></label><label class=toggle-row><span><b>Birthday alarm</b><small>Plays a sound when a birthday is today</small></span><input id=sound type=checkbox></label>
+ show('Settings',`<label>Display mode<select id=mode><option>System</option><option>Light</option><option>Dark</option></select></label><label>Color theme<select id=theme><option>Forest</option><option>Ocean</option><option>Plum</option><option>Solar System</option></select></label><label class=toggle-row><span><b>Liquid glass design</b><small>Translucent frosted glass UI across Kinwood</small></span><input id=glass type=checkbox ${isGlass?'checked':''}></label><label class=toggle-row><span><b>Birthday alarm</b><small>Plays a sound when a birthday is today</small></span><input id=sound type=checkbox></label>
 <div id=alarmOpts style="margin:6px 0 12px">
  <label style="margin:6px 0">Alarm sound
   <div class=sound-row>
@@ -1340,6 +1382,94 @@ function resizeThemeBg(){
  rebuildThemeScene()
 }
 
+function buildButterfly(col,scale){
+ const g=new THREE.Group()
+ const wingL=new THREE.Group(),wingR=new THREE.Group()
+ const wShape=new THREE.Shape()
+ wShape.moveTo(0,0);wShape.quadraticCurveTo(10,12,12,4);wShape.quadraticCurveTo(11,-3,4,-2);wShape.quadraticCurveTo(9,-8,3,-11);wShape.quadraticCurveTo(0,-7,0,0)
+ const wm=new THREE.MeshBasicMaterial({color:col})
+ const wMeshR=new THREE.Mesh(new THREE.ShapeGeometry(wShape),wm)
+ const wMeshL=new THREE.Mesh(new THREE.ShapeGeometry(wShape),wm)
+ wMeshL.scale.x=-1
+ wingR.add(wMeshR);wingL.add(wMeshL)
+ const body=new THREE.Mesh(new THREE.PlaneGeometry(2.2,13),new THREE.MeshBasicMaterial({color:0x2b1e16}))
+ g.add(wingL,wingR,body)
+ g.scale.setScalar(scale)
+ return {group:g,wingL,wingR}
+}
+function buildBird(col,scale){
+ const g=new THREE.Group()
+ const wl=new THREE.Group(),wr=new THREE.Group()
+ const s=new THREE.Shape()
+ s.moveTo(0,0);s.quadraticCurveTo(9,9,18,2);s.quadraticCurveTo(10,3,0,-2);s.closePath()
+ const mat=new THREE.MeshBasicMaterial({color:col})
+ const mr=new THREE.Mesh(new THREE.ShapeGeometry(s),mat)
+ const ml=new THREE.Mesh(new THREE.ShapeGeometry(s),mat);ml.scale.x=-1
+ wr.add(mr);wl.add(ml)
+ g.add(wl,wr)
+ g.scale.setScalar(scale)
+ return {group:g,wl,wr}
+}
+function buildJellyfish(col,scale){
+ const g=new THREE.Group()
+ const bell=new THREE.Mesh(new THREE.CircleGeometry(16,18,0,Math.PI),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.78}))
+ const rim=new THREE.Mesh(new THREE.PlaneGeometry(32,4),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.9}))
+ rim.position.y=0
+ g.add(bell,rim)
+ const tents=[]
+ for(let i=-2;i<=2;i++){
+  const t=new THREE.Mesh(new THREE.PlaneGeometry(2.2,26+(Math.abs(i)%2)*8),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.65}))
+  t.position.set(i*5.5,-14,0)
+  g.add(t);tents.push(t)
+ }
+ g.scale.setScalar(scale)
+ return {group:g,bell,tents}
+}
+function buildTurtle(shellCol,skinCol,scale){
+ const g=new THREE.Group()
+ const fl=new THREE.Mesh(new THREE.CircleGeometry(9,12),new THREE.MeshBasicMaterial({color:skinCol}))
+ fl.scale.set(1.5,0.6,1);fl.position.set(10,-8,0)
+ const bl=new THREE.Mesh(new THREE.CircleGeometry(6,10),new THREE.MeshBasicMaterial({color:skinCol}))
+ bl.scale.set(1.2,0.55,1);bl.position.set(-14,-6,0)
+ const head=new THREE.Mesh(new THREE.CircleGeometry(7,12),new THREE.MeshBasicMaterial({color:skinCol}))
+ head.position.set(22,3,0.1)
+ const eye=new THREE.Mesh(new THREE.CircleGeometry(1.4,8),new THREE.MeshBasicMaterial({color:0x102027}))
+ eye.position.set(24.5,4.5,0.2)
+ const shell=new THREE.Mesh(new THREE.CircleGeometry(18,18,0,Math.PI),new THREE.MeshBasicMaterial({color:shellCol}))
+ shell.scale.set(1.15,0.85,1);shell.position.set(-2,-2,0.2)
+ const rim=new THREE.Mesh(new THREE.PlaneGeometry(40,4),new THREE.MeshBasicMaterial({color:skinCol}))
+ rim.position.set(-2,-2,0.15)
+ g.add(fl,bl,head,eye,shell,rim)
+ g.scale.setScalar(scale)
+ return {group:g,flipper:fl}
+}
+function buildDolphin(col,bellyCol,scale){
+ const g=new THREE.Group()
+ const s=new THREE.Shape()
+ s.moveTo(-26,0)
+ s.quadraticCurveTo(-8,16,18,8)
+ s.quadraticCurveTo(32,5,36,-1)
+ s.quadraticCurveTo(22,-8,6,-7)
+ s.quadraticCurveTo(-12,-8,-26,0)
+ g.add(new THREE.Mesh(new THREE.ShapeGeometry(s,18),new THREE.MeshBasicMaterial({color:col})))
+ const fin=new THREE.Shape()
+ fin.moveTo(-2,11);fin.quadraticCurveTo(4,24,10,9);fin.closePath()
+ g.add(new THREE.Mesh(new THREE.ShapeGeometry(fin),new THREE.MeshBasicMaterial({color:col})))
+ const belly=new THREE.Mesh(new THREE.CircleGeometry(14,14),new THREE.MeshBasicMaterial({color:bellyCol,transparent:true,opacity:0.65}))
+ belly.scale.set(1.6,0.32,1);belly.position.set(8,-4,0.1)
+ g.add(belly)
+ const tail=new THREE.Group();tail.position.set(-25,0,0)
+ const ts=new THREE.Shape()
+ ts.moveTo(0,0);ts.lineTo(-14,10);ts.lineTo(-9,0);ts.lineTo(-14,-10);ts.closePath()
+ tail.add(new THREE.Mesh(new THREE.ShapeGeometry(ts),new THREE.MeshBasicMaterial({color:col})))
+ g.add(tail)
+ const eye=new THREE.Mesh(new THREE.CircleGeometry(1.7,8),new THREE.MeshBasicMaterial({color:0x0c1e2e}))
+ eye.position.set(22,3,0.2)
+ g.add(eye)
+ g.scale.setScalar(scale)
+ return {group:g,tail}
+}
+
 function rebuildThemeScene(){
  const canvas=$('#theme-bg')
  if(!canvas||!window.THREE)return
@@ -1356,147 +1486,257 @@ function rebuildThemeScene(){
  while(themeScene.children.length)themeScene.remove(themeScene.children[0])
  const theme=document.documentElement.dataset.theme||'Forest'
  const dark=document.documentElement.classList.contains('dark')
- themeItems={theme,trees:[],leaves:[],motes:[],fish:[],bubbles:[],kelps:[],rays:[],petals:[]}
+ themeItems={theme,trees:[],leaves:[],motes:[],butterflies:[],birds:[],ripples:[],fish:[],bubbles:[],kelps:[],rays:[],jellies:[],turtles:[],dolphins:[],stars:[],planets:[],comets:[],galaxy:null,sunGlows:[],asteroids:[],petals:[],plums:[]}
 
  if(theme==='Forest'){
-  const farHill=dark?0x132c23:0xcce6d5
-  const midHill=dark?0x1a3b2e:0xb0d6be
-  const nearHill=dark?0x21493a:0x8cc0a0
-  const farTree=dark?0x17352a:0xaed3bc
-  const midTree=dark?0x204738:0x7fb594
-  const nearTree=dark?0x2a5c48:0x539470
-  const trunkCol=dark?0x3a2a20:0x7c5b44
-  themeScene.add(buildHillBand(w,h*0.21,28,0.004,0.4,farHill,-20))
-  themeScene.add(buildHillBand(w,h*0.14,22,0.006,1.8,midHill,-10))
-  themeScene.add(buildHillBand(w,h*0.075,14,0.007,3.2,nearHill,0))
+  const farHill=dark?0x132c23:0xc6e6cf
+  const midHill=dark?0x1a3b2e:0xa4d4b3
+  const nearHill=dark?0x21493a:0x7dba92
+  const farTree=dark?0x17352a:0x9ccca9
+  const midTree=dark?0x204738:0x6eb086
+  const nearTree=dark?0x2a5c48:0x478c62
+  const trunkCol=dark?0x3a2a20:0x78553d
+  themeScene.add(buildHillBand(w,h*0.23,30,0.004,0.4,farHill,-20))
+  themeScene.add(buildHillBand(w,h*0.15,24,0.006,1.8,midHill,-10))
+  // Shimmering forest stream band
+  const streamCol=dark?0x1a4854:0x7cc8e3
+  const stream=buildHillBand(w,h*0.09,10,0.006,2.4,streamCol,-3)
+  themeScene.add(stream)
+  for(let i=0;i<10;i++){
+   const r=new THREE.Mesh(new THREE.PlaneGeometry(36+(i%3)*22,2.5),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:dark?0.22:0.55}))
+   r.position.set(w*(0.08+i*0.09),h*(0.03+(i%3)*0.02),0)
+   themeScene.add(r)
+   themeItems.ripples.push({mesh:r,baseX:r.position.x,phase:i*0.8})
+  }
+  themeScene.add(buildHillBand(w,h*0.04,9,0.008,3.2,nearHill,1))
 
-  // Layered flat forest trees across the viewport
   const countFar=Math.max(8,Math.floor(w/115))
   for(let i=0;i<=countFar;i++){
    const tx=(i/countFar)*w+((i*37)%40-20)
-   const th=135+((i*53)%90)
+   const th=140+((i*53)%90)
    const tr=buildTree(tx,h*0.15,th,th*0.48,farTree,null,i%3===0?'round':'pine')
-   tr.group.position.z=-15
-   themeScene.add(tr.group)
+   tr.group.position.z=-15;themeScene.add(tr.group)
    themeItems.trees.push({crown:tr.crown,speed:0.7+(i%5)*0.15,phase:i*0.9,amp:0.025})
   }
   const countMid=Math.max(7,Math.floor(w/145))
   for(let i=0;i<=countMid;i++){
    const tx=(i/countMid)*w+((i*61)%55-25)
-   const th=155+((i*41)%85)
+   const th=160+((i*41)%85)
    const tr=buildTree(tx,h*0.08,th,th*0.5,midTree,trunkCol,i%2===0?'pine':'round')
-   tr.group.position.z=-6
-   themeScene.add(tr.group)
+   tr.group.position.z=-6;themeScene.add(tr.group)
    themeItems.trees.push({crown:tr.crown,speed:0.85+(i%4)*0.2,phase:i*1.3,amp:0.035})
   }
-  // Tall framing forest trees on left and right sides
-  const sidePositions=[w*0.03,w*0.09,w*0.91,w*0.97]
-  sidePositions.forEach((tx,i)=>{
-   const th=230+(i%2)*60
+  [w*0.03,w*0.09,w*0.91,w*0.97].forEach((tx,i)=>{
+   const th=235+(i%2)*60
    const tr=buildTree(tx,0,th,th*0.46,nearTree,trunkCol,i%2===0?'pine':'round')
-   tr.group.position.z=2
-   themeScene.add(tr.group)
+   tr.group.position.z=2;themeScene.add(tr.group)
    themeItems.trees.push({crown:tr.crown,speed:1.0+i*0.12,phase:i*1.7,amp:0.042})
   })
 
-  // Falling 2D flat leaves
+  // Animated butterflies (orange monarch & golden swallowtail from Theme.png)
+  const bfCols=[0xf28722,0xffc83d,0xe8732a,0xf7a83b]
+  for(let i=0;i<5;i++){
+   const bf=buildButterfly(bfCols[i%bfCols.length],0.75+(i%2)*0.2)
+   bf.group.position.set(Math.random()*w,h*(0.24+Math.random()*0.55),11)
+   themeScene.add(bf.group)
+   themeItems.butterflies.push({bf,baseY:bf.group.position.y,vx:(i%2===0?1:-1)*(18+Math.random()*14),phase:i*1.4})
+  }
+  // Animated flying forest birds (bluejay & songbird)
+  const birdCols=dark?[0x6bb0ff,0xffd166]:[0x2675c4,0xf0b532]
+  for(let i=0;i<3;i++){
+   const bd=buildBird(birdCols[i%birdCols.length],0.85)
+   bd.group.position.set(Math.random()*w,h*(0.65+i*0.09),9)
+   themeScene.add(bd.group)
+   themeItems.birds.push({bd,vx:30+i*11,baseY:bd.group.position.y,phase:i*2.1})
+  }
+  // Falling leaves
   const leafCols=dark?[0x4da87b,0x73c995,0xa3de9c,0xd6b465,0xde8f5a]:[0x3a8f5e,0x5eb373,0x85ca82,0xe0b75e,0xd98a55]
   const leafGeo=makeLeafGeo(14,7.5)
-  for(let i=0;i<28;i++){
+  for(let i=0;i<24;i++){
    const m=new THREE.Mesh(leafGeo,new THREE.MeshBasicMaterial({color:leafCols[i%leafCols.length],transparent:true,opacity:0.88}))
-   const sc=0.65+Math.random()*0.75
-   m.scale.setScalar(sc)
+   m.scale.setScalar(0.65+Math.random()*0.7)
    m.position.set(Math.random()*w,Math.random()*h,12)
    themeScene.add(m)
-   themeItems.leaves.push({mesh:m,vy:24+Math.random()*26,vx:12+Math.random()*18,phase:Math.random()*Math.PI*2,spin:(Math.random()-0.5)*1.8})
-  }
-  // Soft floating motes
-  const moteGeo=new THREE.CircleGeometry(3,10)
-  for(let i=0;i<18;i++){
-   const m=new THREE.Mesh(moteGeo,new THREE.MeshBasicMaterial({color:dark?0xb7f2c9:0xffffff,transparent:true,opacity:dark?0.25:0.45}))
-   m.position.set(Math.random()*w,Math.random()*h,5)
-   themeScene.add(m)
-   themeItems.motes.push({mesh:m,baseY:m.position.y,phase:Math.random()*6.28,speed:0.6+Math.random()*0.8})
+   themeItems.leaves.push({mesh:m,vy:22+Math.random()*24,vx:12+Math.random()*18,phase:Math.random()*6.28,spin:(Math.random()-0.5)*1.8})
   }
  }else if(theme==='Ocean'){
-  // Diagonal sunlit water rays
   const rayCol=dark?0x4aa9d6:0xffffff
   for(let i=0;i<6;i++){
    const rw=60+(i%3)*45
-   const m=new THREE.Mesh(new THREE.PlaneGeometry(rw,h*1.25),new THREE.MeshBasicMaterial({color:rayCol,transparent:true,opacity:dark?0.045:0.13}))
-   m.position.set(w*(0.12+i*0.16),h*0.62,-25)
-   m.rotation.z=-0.26
+   const m=new THREE.Mesh(new THREE.PlaneGeometry(rw,h*1.25),new THREE.MeshBasicMaterial({color:rayCol,transparent:true,opacity:dark?0.05:0.14}))
+   m.position.set(w*(0.12+i*0.16),h*0.62,-25);m.rotation.z=-0.26
    themeScene.add(m)
-   themeItems.rays.push({mesh:m,baseOp:dark?0.045:0.13,phase:i*1.1})
+   themeItems.rays.push({mesh:m,baseOp:dark?0.05:0.14,phase:i*1.1})
   }
-  // Seabed sand hills
   themeScene.add(buildHillBand(w,h*0.11,20,0.005,0.5,dark?0x133447:0x74bde0,-15))
   themeScene.add(buildHillBand(w,h*0.07,16,0.006,2.1,dark?0x1d3f50:0xe6d2a5,-5))
   themeScene.add(buildHillBand(w,h*0.04,10,0.008,4.0,dark?0x264b5c:0xd9be8c,2))
-
-  // Swaying flat kelp
   const kelpCol=dark?0x2b827c:0x2da388
-  const kelpPositions=[0.04,0.08,0.16,0.28,0.72,0.84,0.92,0.96]
-  kelpPositions.forEach((px,i)=>{
-   const kh=110+(i%3)*55
+  ;[0.04,0.08,0.16,0.28,0.72,0.84,0.92,0.96].forEach((px,i)=>{
+   const kh=115+(i%3)*55
    const s=new THREE.Shape()
-   s.moveTo(-7,0)
-   s.quadraticCurveTo(-15,kh*0.35,-5,kh*0.7)
-   s.quadraticCurveTo(2,kh*0.95,0,kh)
-   s.quadraticCurveTo(14,kh*0.82,6,kh*0.55)
-   s.quadraticCurveTo(15,kh*0.25,7,0)
-   s.closePath()
+   s.moveTo(-7,0);s.quadraticCurveTo(-15,kh*0.35,-5,kh*0.7);s.quadraticCurveTo(2,kh*0.95,0,kh);s.quadraticCurveTo(14,kh*0.82,6,kh*0.55);s.quadraticCurveTo(15,kh*0.25,7,0);s.closePath()
    const m=new THREE.Mesh(new THREE.ShapeGeometry(s),new THREE.MeshBasicMaterial({color:kelpCol,transparent:true,opacity:0.9}))
-   m.position.set(w*px,h*0.02,1)
-   themeScene.add(m)
+   m.position.set(w*px,h*0.02,1);themeScene.add(m)
    themeItems.kelps.push({mesh:m,speed:1.1+(i%3)*0.25,phase:i*0.9})
   })
-
-  // Flat corals on seabed
   const coralCols=dark?[0xd4626a,0xcf8458,0xb85e88,0x49a39f]:[0xf27d6e,0xf7a46d,0xe87395,0x58bfb2]
-  const coralSpecs=[[0.06,0.04,0.95,'branch'],[0.14,0.03,0.8,'bulb'],[0.24,0.03,0.7,'branch'],[0.42,0.02,0.65,'bulb'],[0.58,0.03,0.72,'branch'],[0.78,0.03,0.9,'bulb'],[0.88,0.04,1.05,'branch'],[0.95,0.03,0.78,'bulb']]
-  coralSpecs.forEach(([px,py,sc,kind],i)=>{
+  ;[[0.06,0.04,0.95,'branch'],[0.14,0.03,0.8,'bulb'],[0.24,0.03,0.7,'branch'],[0.42,0.02,0.65,'bulb'],[0.58,0.03,0.72,'branch'],[0.78,0.03,0.9,'bulb'],[0.88,0.04,1.05,'branch'],[0.95,0.03,0.78,'bulb']].forEach(([px,py,sc,kind],i)=>{
    const c=buildCoral(w*px,h*py,sc,coralCols[i%coralCols.length],kind)
-   c.position.z=3
-   themeScene.add(c)
+   c.position.z=3;themeScene.add(c)
   })
-
-  // Swimming 2D flat fish
-  const fishPalettes=dark?[[0xff9963,0xfff0d1],[0xf5c960,0xffffff],[0x6fc2ff,0xd9f2ff],[0xef7ea0,0xffe4ec],[0x7de0c5,0xffffff]]:[[0xff7e47,0xfff5e4],[0xffc84d,0xffffff],[0x2b95d6,0xdbf3ff],[0xef6c8e,0xffe6ee],[0x33b59d,0xe2fff9]]
-  for(let i=0;i<11;i++){
-   const pal=fishPalettes[i%fishPalettes.length]
-   const dir=i%2===0?1:-1
-   const sc=0.62+Math.random()*0.68
-   const f=buildFish(pal[0],pal[1],sc)
-   f.group.position.set(Math.random()*w,h*(0.18+Math.random()*0.68),8+i*0.1)
-   f.group.scale.x=dir*sc
-   themeScene.add(f.group)
-   themeItems.fish.push({group:f.group,tail:f.tail,dir,speed:26+Math.random()*38,baseY:f.group.position.y,phase:Math.random()*6.28,wagSpeed:6+Math.random()*3})
+  // Animated sea turtle (Theme.png reference!)
+  const turtle=buildTurtle(dark?0x2e7d5f:0x3fa374,dark?0x5db089:0x7fd1a2,1.15)
+  turtle.group.position.set(w*0.22,h*0.72,6);themeScene.add(turtle.group)
+  themeItems.turtles.push({t:turtle,dir:1,speed:20,baseY:h*0.72,phase:0.3})
+  // Animated dolphin (Theme.png reference!)
+  const dolphin=buildDolphin(dark?0x4c91c7:0x3a89c9,0xdbf1ff,1.2)
+  dolphin.group.position.set(w*0.76,h*0.66,7);dolphin.group.scale.x=-1.2;themeScene.add(dolphin.group)
+  themeItems.dolphins.push({d:dolphin,dir:-1,speed:36,baseY:h*0.66,phase:1.1})
+  // Animated jellyfish
+  const jCols=[0xe6a1ff,0x99d9ff]
+  for(let i=0;i<2;i++){
+   const jf=buildJellyfish(jCols[i],0.75+i*0.2)
+   jf.group.position.set(w*(0.88-i*0.75),h*(0.35+i*0.22),8);themeScene.add(jf.group)
+   themeItems.jellies.push({jf,baseY:jf.group.position.y,phase:i*2.4})
   }
-
-  // Rising bubbles
-  const bGeo=new THREE.CircleGeometry(6,14)
-  const bHiGeo=new THREE.CircleGeometry(2,8)
+  // Tropical fish (clownfish, tang, etc.)
+  const fishPalettes=[[0xff7e47,0xffffff],[0xffd147,0x263238],[0x2b95d6,0xdbf3ff],[0xef6c8e,0xffe6ee],[0x33b59d,0xe2fff9]]
+  for(let i=0;i<10;i++){
+   const pal=fishPalettes[i%fishPalettes.length],dir=i%2===0?1:-1,sc=0.6+Math.random()*0.55
+   const f=buildFish(pal[0],pal[1],sc)
+   f.group.position.set(Math.random()*w,h*(0.16+Math.random()*0.62),9+i*0.1);f.group.scale.x=dir*sc
+   themeScene.add(f.group)
+   themeItems.fish.push({group:f.group,tail:f.tail,dir,speed:26+Math.random()*36,baseY:f.group.position.y,phase:Math.random()*6.28,wagSpeed:6+Math.random()*3})
+  }
+  // Bubbles
+  const bGeo=new THREE.CircleGeometry(6,14),bHiGeo=new THREE.CircleGeometry(2,8)
   for(let i=0;i<24;i++){
    const g=new THREE.Group()
    g.add(new THREE.Mesh(bGeo,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:dark?0.22:0.42})))
    const hi=new THREE.Mesh(bHiGeo,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:dark?0.45:0.8}))
-   hi.position.set(-2,2,0.1)
-   g.add(hi)
-   const sc=0.45+Math.random()*1.1
-   g.scale.setScalar(sc)
-   g.position.set(Math.random()*w,Math.random()*h,10)
-   themeScene.add(g)
+   hi.position.set(-2,2,0.1);g.add(hi)
+   const sc=0.4+Math.random()*1.0;g.scale.setScalar(sc)
+   g.position.set(Math.random()*w,Math.random()*h,10);themeScene.add(g)
    themeItems.bubbles.push({group:g,vy:22+Math.random()*30,baseX:g.position.x,phase:Math.random()*6.28})
   }
+ }else if(theme==='Solar System'){
+  // Twinkling starfield
+  const starGeo=new THREE.CircleGeometry(1.6,8)
+  for(let i=0;i<95;i++){
+   const m=new THREE.Mesh(starGeo,new THREE.MeshBasicMaterial({color:i%7===0?0xffe49e:i%5===0?0x9ed0ff:0xffffff,transparent:true,opacity:0.4+Math.random()*0.6}))
+   m.position.set(Math.random()*w,Math.random()*h,-25)
+   m.scale.setScalar(0.45+Math.random()*1.15)
+   themeScene.add(m)
+   themeItems.stars.push({mesh:m,baseOp:0.45+Math.random()*0.5,phase:Math.random()*6.28,speed:1.2+Math.random()*2.2})
+  }
+  // Slowly rotating spiral galaxy (upper-right)
+  const gal=new THREE.Group()
+  gal.position.set(w*0.85,h*0.8,-20)
+  for(let arm=0;arm<3;arm++){
+   for(let j=0;j<14;j++){
+    const ang=arm*2.09+j*0.32,rad=6+j*5.2
+    const dot=new THREE.Mesh(new THREE.CircleGeometry(1.6+(14-j)*0.22,8),new THREE.MeshBasicMaterial({color:j<5?0xfff1c9:j<10?0x9bb8ff:0x7e5bef,transparent:true,opacity:0.58-j*0.032}))
+    dot.position.set(Math.cos(ang)*rad*1.45,Math.sin(ang)*rad*0.75,0)
+    gal.add(dot)
+   }
+  }
+  themeScene.add(gal)
+  themeItems.galaxy=gal
+
+  // Glowing animated Sun on the left edge (Theme.png reference!)
+  const sunX=-22,sunY=h*0.46
+  const sunOuter=new THREE.Mesh(new THREE.CircleGeometry(165,36),new THREE.MeshBasicMaterial({color:0xff7b1a,transparent:true,opacity:0.22}))
+  const sunMid=new THREE.Mesh(new THREE.CircleGeometry(132,36),new THREE.MeshBasicMaterial({color:0xffa726,transparent:true,opacity:0.42}))
+  const sunCore=new THREE.Mesh(new THREE.CircleGeometry(102,36),new THREE.MeshBasicMaterial({color:0xffdf6b}))
+  sunOuter.position.set(sunX,sunY,-12);sunMid.position.set(sunX,sunY,-11);sunCore.position.set(sunX,sunY,-10)
+  themeScene.add(sunOuter,sunMid,sunCore)
+  themeItems.sunGlows.push({mesh:sunOuter,phase:0},{mesh:sunMid,phase:1.4})
+
+  // Elliptical orbit tracks & 8 animated planets (Mercury -> Neptune)
+  const planetSpecs=[
+   {rx:165,ry:68,r:6,col:0xc8b39b,spd:0.48,ph:0.2}, // Mercury
+   {rx:225,ry:96,r:9.5,col:0xe6a15c,spd:0.36,ph:1.1}, // Venus
+   {rx:295,ry:128,r:11.5,col:0x3b8ed6,spd:0.28,ph:2.3,earth:true}, // Earth
+   {rx:370,ry:162,r:9.5,col:0xd46b42,spd:0.22,ph:3.5}, // Mars
+   {rx:475,ry:212,r:24,col:0xd9a06b,spd:0.15,ph:0.7,stripe:0x9e633b}, // Jupiter
+   {rx:595,ry:262,r:19,col:0xe8c78b,spd:0.11,ph:4.2,ring:true}, // Saturn
+   {rx:710,ry:312,r:13,col:0x6ad1f5,spd:0.08,ph:5.1}, // Uranus
+   {rx:815,ry:355,r:12.5,col:0x4477e6,spd:0.06,ph:1.8}, // Neptune
+  ]
+  planetSpecs.forEach(ps=>{
+   // Draw thin elliptical orbit line
+   const pts=[]
+   for(let k=0;k<=64;k++){
+    const a=k/64*Math.PI*2
+    pts.push(new THREE.Vector3(sunX+Math.cos(a)*ps.rx,sunY+Math.sin(a)*ps.ry,-18))
+   }
+   const orbitLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x6e8fd4,transparent:true,opacity:0.24}))
+   themeScene.add(orbitLine)
+   const pg=new THREE.Group()
+   pg.add(new THREE.Mesh(new THREE.CircleGeometry(ps.r,24),new THREE.MeshBasicMaterial({color:ps.col})))
+   if(ps.earth){
+    const land=new THREE.Mesh(new THREE.CircleGeometry(ps.r*0.55,10),new THREE.MeshBasicMaterial({color:0x57b869}))
+    land.position.set(2,1,0.1);pg.add(land)
+   }
+   if(ps.stripe){
+    const st=new THREE.Mesh(new THREE.PlaneGeometry(ps.r*1.85,ps.r*0.28),new THREE.MeshBasicMaterial({color:ps.stripe,transparent:true,opacity:0.72}))
+    st.position.set(0,ps.r*0.25,0.1);pg.add(st)
+    const st2=new THREE.Mesh(new THREE.PlaneGeometry(ps.r*1.9,ps.r*0.22),new THREE.MeshBasicMaterial({color:0xf4d8b3,transparent:true,opacity:0.6}))
+    st2.position.set(0,-ps.r*0.22,0.1);pg.add(st2)
+   }
+   if(ps.ring){
+    const ring=new THREE.Mesh(new THREE.RingGeometry(ps.r*1.32,ps.r*2.0,32),new THREE.MeshBasicMaterial({color:0xf0d6a3,side:THREE.DoubleSide,transparent:true,opacity:0.8}))
+    ring.scale.set(1,0.34,1);ring.rotation.z=-0.28;ring.position.z=0.1;pg.add(ring)
+   }
+   pg.position.z=-5
+   themeScene.add(pg)
+   themeItems.planets.push({group:pg,sunX,sunY,rx:ps.rx,ry:ps.ry,spd:ps.spd,ph:ps.ph})
+  })
+  // Asteroid belt
+  const astGeo=new THREE.CircleGeometry(2.3,6)
+  for(let i=0;i<28;i++){
+   const m=new THREE.Mesh(astGeo,new THREE.MeshBasicMaterial({color:0x9c8b78,transparent:true,opacity:0.65}))
+   m.scale.setScalar(0.6+Math.random()*1.1)
+   themeScene.add(m)
+   themeItems.asteroids.push({mesh:m,sunX,sunY,rx:418+(Math.random()-0.5)*22,ry:184+(Math.random()-0.5)*14,spd:0.17+Math.random()*0.04,ph:Math.random()*6.28})
+  }
+  // Animated comets streaking diagonally
+  for(let i=0;i<2;i++){
+   const cg=new THREE.Group()
+   const head=new THREE.Mesh(new THREE.CircleGeometry(3.8,10),new THREE.MeshBasicMaterial({color:0xfff6d1}))
+   const tail=new THREE.Mesh(new THREE.PlaneGeometry(68,3.2),new THREE.MeshBasicMaterial({color:i===0?0x7cc8ff:0xffb76b,transparent:true,opacity:0.55}))
+   tail.position.set(34,0,-0.1)
+   cg.add(head,tail);cg.rotation.z=0.58;cg.position.z=-8
+   themeScene.add(cg)
+   themeItems.comets.push({group:cg,phase:i*3.4,speed:0.18+i*0.06,yOff:h*(0.28+i*0.42)})
+  }
  }else{
-  // Plum theme soft flat hills + floating petals
-  themeScene.add(buildHillBand(w,h*0.14,26,0.004,0.8,dark?0x331e33:0xe6cce4,-15))
-  themeScene.add(buildHillBand(w,h*0.075,16,0.006,2.3,dark?0x452844:0xd7b3d4,-5))
+  // Plum theme with hills, glowing cottage silhouette, swaying ripe plums & blossom petals
+  themeScene.add(buildHillBand(w,h*0.18,26,0.004,0.8,dark?0x331e33:0xe6cce4,-15))
+  themeScene.add(buildHillBand(w,h*0.1,16,0.006,2.3,dark?0x452844:0xd7b3d4,-5))
+  // Cozy cottage silhouette on left hill
+  const cot=new THREE.Group();cot.position.set(w*0.14,h*0.15,-6)
+  cot.add(new THREE.Mesh(new THREE.PlaneGeometry(38,26),new THREE.MeshBasicMaterial({color:dark?0x2d1a30:0x784c75})))
+  const roofS=new THREE.Shape();roofS.moveTo(-24,13);roofS.lineTo(0,30);roofS.lineTo(24,13);roofS.closePath()
+  cot.add(new THREE.Mesh(new THREE.ShapeGeometry(roofS),new THREE.MeshBasicMaterial({color:dark?0x201022:0x573355})))
+  const win=new THREE.Mesh(new THREE.PlaneGeometry(9,9),new THREE.MeshBasicMaterial({color:0xffd86b}))
+  win.position.set(0,2,0.1);cot.add(win)
+  themeScene.add(cot)
+  // Swaying hanging plums (top-right branch)
+  for(let i=0;i<2;i++){
+   const pg=new THREE.Group();pg.position.set(w*0.86+i*36,h-4,4)
+   const stem=new THREE.Mesh(new THREE.PlaneGeometry(2.5,28),new THREE.MeshBasicMaterial({color:0x4c7848}))
+   stem.position.y=-14;pg.add(stem)
+   const fruit=new THREE.Mesh(new THREE.CircleGeometry(15,18),new THREE.MeshBasicMaterial({color:0x7d327f}))
+   fruit.position.y=-34;pg.add(fruit)
+   themeScene.add(pg)
+   themeItems.plums.push({group:pg,phase:i*1.6})
+  }
   const pCols=dark?[0xcf7cc6,0xeb9cd8,0xab62a8]:[0xb564ad,0xd98fd0,0xf0b5de]
   const pGeo=makeLeafGeo(12,7)
-  for(let i=0;i<22;i++){
-   const m=new THREE.Mesh(pGeo,new THREE.MeshBasicMaterial({color:pCols[i%pCols.length],transparent:true,opacity:0.75}))
+  for(let i=0;i<24;i++){
+   const m=new THREE.Mesh(pGeo,new THREE.MeshBasicMaterial({color:pCols[i%pCols.length],transparent:true,opacity:0.78}))
    m.scale.setScalar(0.6+Math.random()*0.7)
    m.position.set(Math.random()*w,Math.random()*h,10)
    themeScene.add(m)
@@ -1509,31 +1749,75 @@ function rebuildThemeScene(){
    const dt=Math.min(0.05,(now-lastT)*0.001);lastT=now
    const s=now*0.001,cw=window.innerWidth,ch=window.innerHeight
    for(const tr of themeItems.trees)tr.crown.rotation.z=Math.sin(s*tr.speed+tr.phase)*tr.amp
+   for(const rp of themeItems.ripples)rp.mesh.position.x=rp.baseX+Math.sin(s*1.2+rp.phase)*14
    for(const l of themeItems.leaves){
-    l.mesh.position.y-=l.vy*dt
-    l.mesh.position.x+=Math.sin(s*1.8+l.phase)*l.vx*dt
-    l.mesh.rotation.z+=l.spin*dt
+    l.mesh.position.y-=l.vy*dt;l.mesh.position.x+=Math.sin(s*1.8+l.phase)*l.vx*dt;l.mesh.rotation.z+=l.spin*dt
     if(l.mesh.position.y<-20){l.mesh.position.y=ch+20;l.mesh.position.x=Math.random()*cw}
    }
-   for(const m of themeItems.motes)m.mesh.position.y=m.baseY+Math.sin(s*m.speed+m.phase)*12
+   for(const b of themeItems.butterflies){
+    b.bf.group.position.x+=b.vx*dt
+    b.bf.group.position.y=b.baseY+Math.sin(s*2.4+b.phase)*18
+    const flap=0.25+Math.abs(Math.sin(s*9.5+b.phase))*0.75
+    b.bf.wingL.scale.x=-flap;b.bf.wingR.scale.x=flap
+    if(b.vx>0&&b.bf.group.position.x>cw+30)b.bf.group.position.x=-30
+    if(b.vx<0&&b.bf.group.position.x<-30)b.bf.group.position.x=cw+30
+   }
+   for(const b of themeItems.birds){
+    b.bd.group.position.x+=b.vx*dt;b.bd.group.position.y=b.baseY+Math.sin(s*1.8+b.phase)*10
+    const fl=Math.sin(s*6.2+b.phase)*0.45
+    b.bd.wl.rotation.z=fl;b.bd.wr.rotation.z=-fl
+    if(b.bd.group.position.x>cw+40)b.bd.group.position.x=-40
+   }
    for(const r of themeItems.rays)r.mesh.material.opacity=r.baseOp*(0.72+Math.sin(s*0.9+r.phase)*0.28)
    for(const k of themeItems.kelps)k.mesh.rotation.z=Math.sin(s*k.speed+k.phase)*0.075
+   for(const t of themeItems.turtles){
+    t.t.group.position.x+=t.dir*t.speed*dt;t.t.group.position.y=t.baseY+Math.sin(s*1.1+t.phase)*10
+    t.t.flipper.rotation.z=Math.sin(s*2.6+t.phase)*0.32
+    if(t.t.group.position.x>cw+60)t.t.group.position.x=-60
+   }
+   for(const d of themeItems.dolphins){
+    d.d.group.position.x+=d.dir*d.speed*dt;d.d.group.position.y=d.baseY+Math.sin(s*1.5+d.phase)*16
+    d.d.tail.rotation.z=Math.sin(s*4.8+d.phase)*0.28
+    if(d.d.group.position.x<-80)d.d.group.position.x=cw+80
+   }
+   for(const j of themeItems.jellies){
+    j.jf.group.position.y=j.baseY+Math.sin(s*1.4+j.phase)*14
+    const pulse=1+Math.sin(s*3.0+j.phase)*0.12
+    j.jf.bell.scale.set(pulse,1/pulse,1)
+    j.jf.tents.forEach((tn,idx)=>{tn.rotation.z=Math.sin(s*2.6+j.phase+idx*0.6)*0.18})
+   }
    for(const f of themeItems.fish){
-    f.group.position.x+=f.dir*f.speed*dt
-    f.group.position.y=f.baseY+Math.sin(s*1.6+f.phase)*9
+    f.group.position.x+=f.dir*f.speed*dt;f.group.position.y=f.baseY+Math.sin(s*1.6+f.phase)*9
     f.tail.rotation.z=Math.sin(s*f.wagSpeed+f.phase)*0.32
     if(f.dir>0&&f.group.position.x>cw+50)f.group.position.x=-50
     if(f.dir<0&&f.group.position.x<-50)f.group.position.x=cw+50
    }
    for(const b of themeItems.bubbles){
-    b.group.position.y+=b.vy*dt
-    b.group.position.x=b.baseX+Math.sin(s*2.1+b.phase)*10
+    b.group.position.y+=b.vy*dt;b.group.position.x=b.baseX+Math.sin(s*2.1+b.phase)*10
     if(b.group.position.y>ch+20){b.group.position.y=-20;b.baseX=Math.random()*cw;b.group.position.x=b.baseX}
    }
+   // Solar System animations
+   for(const st of themeItems.stars)st.mesh.material.opacity=st.baseOp*(0.55+Math.sin(s*st.speed+st.phase)*0.45)
+   if(themeItems.galaxy)themeItems.galaxy.rotation.z=s*0.09
+   for(const sg of themeItems.sunGlows)sg.mesh.scale.setScalar(1+Math.sin(s*1.4+sg.phase)*0.04)
+   for(const pl of themeItems.planets){
+    const ang=pl.ph+s*pl.spd
+    pl.group.position.x=pl.sunX+Math.cos(ang)*pl.rx
+    pl.group.position.y=pl.sunY+Math.sin(ang)*pl.ry
+   }
+   for(const a of themeItems.asteroids){
+    const ang=a.ph+s*a.spd
+    a.mesh.position.x=a.sunX+Math.cos(ang)*a.rx
+    a.mesh.position.y=a.sunY+Math.sin(ang)*a.ry
+   }
+   for(const c of themeItems.comets){
+    const p=(s*c.speed+c.phase)%1.35
+    c.group.position.x=cw+80-p*(cw+260)
+    c.group.position.y=c.yOff+60-p*(ch*0.55)
+   }
+   for(const pl of themeItems.plums)pl.group.rotation.z=Math.sin(s*1.6+pl.phase)*0.08
    for(const p of themeItems.petals){
-    p.mesh.position.y-=p.vy*dt
-    p.mesh.position.x+=Math.sin(s*1.4+p.phase)*p.vx*dt
-    p.mesh.rotation.z+=p.spin*dt
+    p.mesh.position.y-=p.vy*dt;p.mesh.position.x+=Math.sin(s*1.4+p.phase)*p.vx*dt;p.mesh.rotation.z+=p.spin*dt
     if(p.mesh.position.y<-20){p.mesh.position.y=ch+20;p.mesh.position.x=Math.random()*cw}
    }
    themeRenderer.render(themeScene,themeCamera)
